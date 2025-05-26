@@ -66,7 +66,9 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
     }
 
     # one layer at a time
-    for tgt_layer in range(model.model.config.num_hidden_layers):
+    num_layers = model.model.config.num_hidden_layers
+    for tgt_layer in range(num_layers - 1, num_layers):
+    # for tgt_layer in range(model.model.config.num_hidden_layers):
         wo_ffn_activations_dict = dict()
         def wo_forward_hook_fn(module, inp, outp):
             wo_ffn_activations_dict['input'] = inp[0]  # inp type is Tuple
@@ -85,83 +87,90 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
             wo_outputs = model(input_ids=wo_input_ids, attention_mask=wo_attention_mask)
         # get the activations
         wo_ffn_activations = wo_ffn_activations_dict['input']
-        wo_ffn_activations = wo_ffn_activations[:, -1, :]
-        # get the logits
-        wo_logits = wo_outputs.logits[:, -1, :]
-        wo_hook.remove()
-        
-        # =========================== get activations when there is context in the prompt ============================
         w_hook = model.model.layers[tgt_layer].mlp.down_proj.register_forward_hook(w_forward_hook_fn)
         with torch.no_grad():
             w_outputs = model(input_ids=w_input_ids, attention_mask=w_attention_mask)
         w_ffn_activations = w_ffn_activations_dict['input']
-        w_ffn_activations = w_ffn_activations[:, -1, :]
-        w_logits = w_outputs.logits[:, -1, :]
+        wo_seq_activ = wo_ffn_activations.squeeze(0)
+        w_seq_activ  = w_ffn_activations.squeeze(0)
+
+        # position of first generated token in each sequence                   
+        gen_start_wo = wo_seq_activ.shape[0] - len(gold_label_ids)
+        gen_start_w  = w_seq_activ.shape[0]  - len(gold_label_ids)
+
+        # container to accumulate IG across tokens                            
+        ig_gold_accum = torch.zeros_like(w_seq_activ[0])
+        wo_hook.remove()
         w_hook.remove()
 
-        #enable gradient calculation with this as leaf node
-        wo_ffn_activations.requires_grad_(True)
-        w_ffn_activations.requires_grad_(True)
-        # create points from minimum_activations to maximum_activations for each <neuron?>
-        scaled_activations, activations_step = scaled_input(wo_ffn_activations, w_ffn_activations, args.batch_size, args.num_batch)
-        scaled_activations.requires_grad_(True)
+        
+        for tok_idx, token_id in enumerate(gold_label_ids):
 
-        # integrated grad at the gold label for each layer
-        ig_gold = None
-        for batch_idx in range(args.num_batch):
-            grad = None
-            all_grads = None
-            # range -> start, stop, step
+            # baseline & endpoint activations for *that* token
+            wo_tok = wo_seq_activ[gen_start_wo + tok_idx].unsqueeze(0)     # no grad
+            w_tok  = w_seq_activ[gen_start_w  + tok_idx].unsqueeze(0)       # will need grad
+            w_tok.requires_grad_(True)
+
+            # create points from minimum_activations to maximum_activations for each neuron?
+            scaled_activations, activations_step = scaled_input(
+                wo_tok, w_tok, args.batch_size, args.num_batch)          # (m, d)
+            scaled_activations.requires_grad_(True)
+
+            # will hold grads for this token
+            ig_tok = None
+
             for i in range(0, args.batch_size, args.batch_size_per_inference):
-                # print(i, i + args.batch_size_per_inference)
-                # repeat - pytorch function that creates a new tensor by repeating the input tensor, 1 is the dimension to repeat 
-                batch_activations = scaled_activations[i: i + args.batch_size_per_inference] # (batch_size_per_inference, ffn_size)
-                batch_w_activations = w_ffn_activations.repeat(args.batch_size_per_inference, 1) # (batch_size_per_inference, ffn_size)
-                batched_w_input_ids = w_input_ids.repeat(args.batch_size_per_inference, 1) # (batch_size_per_inference, seq_len)
-                batched_w_attention_mask = w_attention_mask.repeat(args.batch_size_per_inference, 1) # (batch_size_per_inference, seq_len)
+                batch_activations = scaled_activations[
+                    i: i + args.batch_size_per_inference]                # (b,d)
 
-                # inject scaled activations (multiple steps) into the model
+                batched_w_tok = w_tok.repeat(args.batch_size_per_inference, 1)
+                batched_ids   = w_input_ids.repeat(args.batch_size_per_inference, 1)
+                batched_mask  = w_attention_mask.repeat(args.batch_size_per_inference, 1)
+
+                pos_idx = gen_start_w + tok_idx                           # seq position
+
                 def i_forward_hook_change_fn(module, inp):
                     inp0 = inp[0]
-                    inp0[:, -1, :] = batch_activations
-                    inp = tuple([inp0])
-                    return inp
-                #pre hook means called before forward pass.
+                    inp0[:, pos_idx, :] = batch_activations
+                    return (inp0,)
+
                 change_hook = model.model.layers[tgt_layer].mlp.down_proj.register_forward_pre_hook(i_forward_hook_change_fn)
                 # output cacluatte for each of batch_size_per_inference pertubations (since repeat was used)
                 # args.batch_size_per_inference - this arg is used so that for large no of steps between w and w0, we dont go OOM (mini-batch)
                 # we can question that output is calculated per batch (for all steps) and not per neuron, but it doesnt matter as taking gradient will isolate the neuron 
-                outputs = model(input_ids=batched_w_input_ids, attention_mask=batched_w_attention_mask)  # (batch, n_vocab), (batch, ffn_size)
-                # compute final grad at a layer at the last position
-                tgt_logits = outputs.logits[:, -1, :]   
-                tgt_probs  = F.softmax(tgt_logits, dim=1)
-                gold_probs = tgt_probs[:, gold_label_ids]     
-                if args.combine_method == "avg":
-                    gold_scalar = gold_probs.mean(dim=1)    
-                else:  # "sum"
-                    gold_scalar = gold_probs.sum(dim=1)   
-                # Compute gradient of the gold‐token probability w.r.t. the FFN inputs - per neuron
-                grads_i = torch.autograd.grad(
-                   torch.unbind(gold_scalar),               # list[scalar]
-                   w_ffn_activations,
-                   retain_graph=True
-               )
-                del tgt_probs
+                outputs = model(input_ids=batched_ids,
+                                attention_mask=batched_mask)
+                tgt_logits = outputs.logits[:, pos_idx, :]                # (b,|V|)
+                tgt_probs  = F.softmax(tgt_logits, dim=1)                 # (b,|V|)
 
-                # remove the hook
-                change_hook.remove()  # check_ffn_activations_dict['output'][:,-1,:]
-                
-                all_grads = grads_i[0] if all_grads is None else torch.cat((all_grads, grads_i[0]), dim=0)
-            # grad per batch
-            grad = all_grads.sum(dim=0)  # (ffn_size)
-            # total grad
-            ig_gold = grad if ig_gold is None else torch.add(ig_gold, grad)  # (ffn_size)
-            
-        ig_gold = ig_gold * activations_step  # (ffn_size)
-        res_dict['wo_all_ffn_activations'].append(wo_ffn_activations.squeeze().tolist())
-        res_dict['w_all_ffn_activations'].append(w_ffn_activations.squeeze().tolist())
-        res_dict['all_attr_gold'].append(ig_gold.tolist())
-        
+                # scalar prob for THIS gold token
+                gold_scalar = tgt_probs[:, token_id]                      # (b,)
+                # Compute gradient of the gold‐token probability w.r.t. the FFN inputs - per neuron
+                grads = torch.autograd.grad(
+                    torch.unbind(gold_scalar), w_tok,
+                    retain_graph=True)[0]                                 # (b,d)
+
+                change_hook.remove()
+
+                ig_tok = grads.sum(dim=0) if ig_tok is None \
+                         else ig_tok + grads.sum(dim=0)
+
+            ig_tok = ig_tok * activations_step                            # (d,)
+            ig_gold_accum += ig_tok
+
+        # combine across tokens
+        if args.combine_method == "avg":
+            ig_gold_accum /= len(gold_label_ids)
+
+        # ↓ keep the original book-keeping but store the combined vector
+        res_dict['wo_all_ffn_activations'].append(
+            wo_seq_activ[-1].tolist())     # last token just for reference
+        res_dict['w_all_ffn_activations'].append(
+            w_seq_activ[-1].tolist())
+        res_dict['all_attr_gold'].append(
+            ig_gold_accum.tolist())
+
+
     return res_dict
 
 
@@ -219,7 +228,7 @@ def main():
                         type=int,
                         help="Number of examples for each run.")
     parser.add_argument("--batch_size",
-                        default=20,
+                        default=5,
                         type=int,
                         help="The m in the paper.")
     parser.add_argument("--batch_size_per_inference",
@@ -227,10 +236,15 @@ def main():
                         type=int,
                         choices=[1,2,4,5,10,20],
                         help="The batch size for each inference, you can choose an appropriate value from 1, 2, 4, 5, 10, 20 according to the model size and CUDA mamory.")
-    parser.add_argument("--combine_method",
-                        default="sum",
+    parser.add_argument("--combine_method",             # <-- keep internal name
+                        default="avg",
                         choices=["sum", "avg"],
-                        help="sum | avg over the final-answer token probs when computing the gradient.")
+                        help="How to combine IG over multiple gold tokens (sum|avg).")
+    parser.add_argument("--max_new_tokens",
+                    default=64,
+                    type=int,
+                    help="Maximum tokens to generate for the CoT answer.")
+
 
     args = parser.parse_args()
 
@@ -284,12 +298,34 @@ def main():
     count = 0
     print(f"Start process, dataset size: {len(data)}")
     with jsonlines.open(os.path.join(args.output_dir, output_prefix + '.rlt' + '.jsonl'), 'w') as fw:
-        for idx, example in enumerate(tqdm(data)):
-            answer_obj = example["final_answer"]
-            prompt_without_context = example["question"]
-            prompt_with_context = example["question_with_cot"]
-            
-            res_dict = get_context_attr(idx, prompt_without_context, prompt_with_context, answer_obj, args, model, tokenizer, device)
+        for idx, example in enumerate(tqdm(data)):                    
+                    
+            prompt_with_context   = example["question_with_cot"].strip()
+            prompt_without_context = example["question"].strip()
+
+            #ask the model to generate full CoT answer
+            with torch.no_grad():                          
+                inputs = tokenizer(prompt_with_context,
+                                    return_tensors="pt").to(device)
+                gen_ids = model.generate(
+                    **inputs,
+                    max_new_tokens=args.max_new_tokens,
+                    do_sample=False,
+                    pad_token_id=tokenizer.eos_token_id
+                )
+            target_ids = gen_ids[0, inputs["input_ids"].size(1):]
+            answer_obj = tokenizer.decode(target_ids,
+                                            skip_special_tokens=True).strip()
+            if(idx ==1):
+                print(f"Example {idx} with context: {prompt_with_context}")
+                print(f"Example {idx} without context: {prompt_without_context}")
+                print(f"Generated answer: {answer_obj}")
+
+            #  append generated answer to both prompts for teacher-forcing
+            prompt_with_context_full   = prompt_with_context + " " + answer_obj
+            prompt_without_context_full = prompt_without_context + " " + answer_obj
+
+            res_dict = get_context_attr(idx, prompt_without_context_full, prompt_with_context_full, answer_obj, args, model, tokenizer, device)
             res_dict["all_attr_gold"] = convert_to_triplet_ig(res_dict["all_attr_gold"])
             
             fw.write(res_dict)
