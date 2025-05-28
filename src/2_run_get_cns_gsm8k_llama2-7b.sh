@@ -36,5 +36,5 @@ nvidia-smi
 python src/2_get_cns.py \
     --result_dir results/attribution/gsm8k/ \
     --cn_dir results/cn/gsm8k \
-    --model_name llama-2-7b \
-    --dataset_name Memo
+    --model_name llama-2-7b-chat \
+    --dataset_name gsm8k

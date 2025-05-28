@@ -1,7 +1,9 @@
+import os
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+
 import logging
 import argparse
 import math
-import os
 import torch
 import random
 import numpy as np
@@ -35,6 +37,7 @@ def convert_to_triplet_ig(ig_list):
     max_ig = ig.max()  # maximum attribution score
     for i in range(ig.shape[0]):
         for j in range(ig.shape[1]):
+            #thresholding
             if ig[i][j] >= max_ig * 0.1:
                 ig_triplet.append([i, j, ig[i][j]])
     return ig_triplet
@@ -167,6 +170,7 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
             wo_seq_activ[-1].tolist())     # last token just for reference
         res_dict['w_all_ffn_activations'].append(
             w_seq_activ[-1].tolist())
+        
         res_dict['all_attr_gold'].append(
             ig_gold_accum.tolist())
 
@@ -282,7 +286,7 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(args.model_path)
     print("***** CUDA.empty_cache() *****")
     torch.cuda.empty_cache()
-    model = AutoModelForCausalLM.from_pretrained(args.model_path, use_cache=True, low_cpu_mem_usage=True, device_map=device)
+    model = AutoModelForCausalLM.from_pretrained(args.model_path, use_cache=True, low_cpu_mem_usage=True, device_map=device, torch_dtype=torch.float16)
     
     # tokenizer.add_special_tokens({'pad_token': '[PAD]'})
     # model.resize_token_embeddings(len(tokenizer))
@@ -310,26 +314,40 @@ def main():
                 gen_ids = model.generate(
                     **inputs,
                     max_new_tokens=args.max_new_tokens,
-                    do_sample=False,
+                    do_sample=True,
+                    temperature=0.7,
+                    top_p=0.9,
                     pad_token_id=tokenizer.eos_token_id
                 )
             target_ids = gen_ids[0, inputs["input_ids"].size(1):]
             answer_obj = tokenizer.decode(target_ids,
                                             skip_special_tokens=True).strip()
-            if(idx ==1):
-                print(f"Example {idx} with context: {prompt_with_context}")
-                print(f"Example {idx} without context: {prompt_without_context}")
-                print(f"Generated answer: {answer_obj}")
+            # if(idx ==1):
+            #     print(f"Example {idx} with context: {prompt_with_context}")
+            #     print(f"Example {idx} without context: {prompt_without_context}")
+            #     print(f"Generated answer: {answer_obj}")
 
             #  append generated answer to both prompts for teacher-forcing
             prompt_with_context_full   = prompt_with_context + " " + answer_obj
             prompt_without_context_full = prompt_without_context + " " + answer_obj
 
             res_dict = get_context_attr(idx, prompt_without_context_full, prompt_with_context_full, answer_obj, args, model, tokenizer, device)
+            #(layer_inex(relative),neuron_index, activation_value)
             res_dict["all_attr_gold"] = convert_to_triplet_ig(res_dict["all_attr_gold"])
             
             fw.write(res_dict)
             count += 1
+            torch.cuda.empty_cache()
+
+            # Save generated answer to a jsonl file
+            with open(os.path.join(args.output_dir, 'generated_answers.jsonl'), 'a', encoding='utf-8') as gen_fw:
+                json.dump({
+                    'idx': idx,
+                    'prompt_with_context': prompt_with_context,
+                    'prompt_without_context': prompt_without_context,
+                    'generated_answer': answer_obj
+                }, gen_fw)
+                gen_fw.write('\n')
         
     print(f"Saved in {os.path.join(args.output_dir, output_prefix + '.rlt' + '.jsonl')}")
 
