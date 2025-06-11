@@ -1,4 +1,5 @@
-/results
-/src/error
-/src/output
-/eval_results
+/results/attribution
+/src/AA/error
+/src/AA/output
+/src/IG/error
+/src/IG/output

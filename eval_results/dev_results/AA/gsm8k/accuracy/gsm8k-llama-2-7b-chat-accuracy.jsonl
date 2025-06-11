@@ -1,0 +1,36 @@
+
+ Name of the Input file: gsm8k-llama-2-7b-chat-20-20.0-prediction.json
+1) 0% tolerance (exact match):
+Correct/Total: 18/1319
+Accuracy: 1.36%
+
+2) 1% tolerance (allow +/-1% difference):
+Correct/Total: 19/1319
+Accuracy: 1.44%
+
+ Name of the Input file: gsm8k-llama-2-7b-chat-20-5.0-prediction.json
+1) 0% tolerance (exact match):
+Correct/Total: 226/1319
+Accuracy: 17.13%
+
+2) 1% tolerance (allow +/-1% difference):
+Correct/Total: 234/1319
+Accuracy: 17.74%
+
+ Name of the Input file: gsm8k-llama-2-7b-chat-20-10.0-prediction.json
+1) 0% tolerance (exact match):
+Correct/Total: 161/1319
+Accuracy: 12.21%
+
+2) 1% tolerance (allow +/-1% difference):
+Correct/Total: 161/1319
+Accuracy: 12.21%
+
+ Name of the Input file: gsm8k-llama-2-7b-chat-20-0.0-prediction.json
+1) 0% tolerance (exact match):
+Correct/Total: 211/1319
+Accuracy: 16.00%
+
+2) 1% tolerance (allow +/-1% difference):
+Correct/Total: 214/1319
+Accuracy: 16.22%

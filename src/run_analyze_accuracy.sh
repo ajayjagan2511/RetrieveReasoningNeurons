@@ -1,0 +1,43 @@
+#!/bin/bash
+#SBATCH --job-name=analyze_accuracy_gsm8k
+#SBATCH --output="AA/output/o_analyze_accuracy_gsm8k_%j.out"
+#SBATCH --error="AA/error/err_analyze_accuracy_gsm8k_%j.out"
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:1
+#SBATCH --mem=120G
+#SBATCH --time=1:00:00
+
+module purge
+module load WebProxy
+module load CUDA/12.4.0
+module load GCC/11.3.0
+export http_proxy=http://10.73.132.63:8080
+export https_proxy=http://10.73.132.63:8080
+
+PROJECT_DIR="/scratch/user/ajayjagan2511/retrieve_COT_neurons"
+cd $PROJECT_DIR
+export PYTHONPATH="${PROJECT_DIR}:${PYTHONPATH}"
+
+
+echo "PYTHONPATH: $PYTHONPATH"
+
+COMPUTE_NODE=$(hostname -s)
+
+source ~/.bashrc
+conda activate IRCAN
+
+
+echo "Job started at $(date)"
+echo "Running on ${COMPUTE_NODE}.grace2.hprc.tamu.edu"
+nvidia-smi
+
+# Use first argument as gpu_id, or default to 0 if not provided
+gpu_id=${1:-0}
+
+python src/analyze_accuracy.py \
+    --input_dir eval_results/dev_results/AA/gsm8k/outputs \
+    --output_file eval_results/dev_results/AA/gsm8k/accuracy/gsm8k-llama-2-7b-chat-accuracy.jsonl \
+
+echo "Job finished at $(date)"
