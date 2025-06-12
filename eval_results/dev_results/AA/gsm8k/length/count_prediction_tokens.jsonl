@@ -1,0 +1,5 @@
+File,Token Count,Prediction Count, Avg
+gsm8k-llama-2-7b-chat-20-20.0-prediction.json,424202,1319,321.6087945413192
+gsm8k-llama-2-7b-chat-20-10.0-prediction.json,200683,1319,152.1478392721759
+gsm8k-llama-2-7b-chat-20-5.0-prediction.json,195123,1319,147.9325246398787
+gsm8k-llama-2-7b-chat-20-0.0-prediction.json,193101,1319,146.39954510993178
