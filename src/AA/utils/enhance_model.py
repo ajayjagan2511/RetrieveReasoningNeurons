@@ -15,7 +15,7 @@ def pos_str2list(pos_str):
 
 def enhance_neurons(args, model):
     ### identify neurons
-    cn_file = os.path.join(args.cn_dir, f'{args.dataset_name}-{args.model_name}-cn_bag-context.json')
+    cn_file = os.path.join(args.cn_dir, f'gsm8k-{args.model_name}-cn_bag-context.json')
     print(f"Change context neurons in: {cn_file}")
     with open(cn_file, 'r') as fr:
         cns = json.load(fr)

@@ -15,7 +15,7 @@ def pos_str2list(pos_str):
 
 def enhance_neurons(args, model):
     ### identify neurons
-    cn_file = os.path.join(args.cn_dir, f'{args.dataset_name}-{args.model_name}-cn_bag-context.json')
+    cn_file = os.path.join(args.cn_dir, f'gsm8k-{args.model_name}-cn_bag-context.json')
     print(f"Change context neurons in: {cn_file}")
     with open(cn_file, 'r') as fr:
         cn_bag_list = json.load(fr)
@@ -25,12 +25,12 @@ def enhance_neurons(args, model):
         for cn in cn_bag:
             cn_counter.update([pos_list2str(cn[:2])])
             
-    if args.do_random_cn == False and args.enhance_strength == 5:
-        cn_op_file = os.path.join(args.cn_dir, f'{args.dataset_name}-{args.model_name}-cn_top_100.json')
-        top_100 = cn_counter.most_common(100)
-        cns = [[pos_str2list(cn_str[0]), cn_str[1]] for cn_str in top_100]
-        with open(cn_op_file, 'w') as fw:
-            json.dump(cns, fw, indent=4)
+    # if args.do_random_cn == False and args.enhance_strength == 5:
+    #     cn_op_file = os.path.join(args.cn_dir, f'gsm8k-{args.model_name}-cn_top_100.json')
+    #     top_100 = cn_counter.most_common(100)
+    #     cns = [[pos_str2list(cn_str[0]), cn_str[1]] for cn_str in top_100]
+    #     with open(cn_op_file, 'w') as fw:
+    #         json.dump(cns, fw, indent=4)
 
     most_common_cn = cn_counter.most_common(args.enhance_cn_num)
     print(most_common_cn)

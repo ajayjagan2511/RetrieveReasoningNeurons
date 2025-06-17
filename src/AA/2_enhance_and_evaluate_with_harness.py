@@ -1,0 +1,319 @@
+import logging
+import argparse
+import os
+import sys
+import subprocess
+import tempfile
+import json
+
+# Core libraries for computation
+import torch
+import random
+import numpy as np
+
+# Transformers libraries
+from transformers import AutoTokenizer, AutoModelForCausalLM, AutoConfig
+
+# Add the src directory to the Python path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from utils.enhance_model import enhance_neurons
+
+# for llm harness evaluation (minimal imports)
+from lm_eval.evaluator import simple_evaluate
+
+
+# set logger
+logging.basicConfig(format='%(asctime)s - %(levelname)s - %(name)s -   %(message)s',
+                    datefmt='%m/%d/%Y %H:%M:%S',
+                    level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+
+@torch.no_grad()
+def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--model_path",
+                        default=None,
+                        type=str,
+                        required=True,
+                        help="Path to pretrained model or model identifier from huggingface.co/models.")
+    parser.add_argument("--output_dir",
+                        default=None,
+                        type=str,
+                        required=True,
+                        help="The output directory where the model predictions and checkpoints will be written.")
+    parser.add_argument("--metric_dir",
+                        default=None,
+                        type=str,
+                        required=True,
+                        help="The output directory where the implementation metrics will be written.")
+    parser.add_argument("--model_name",
+                        default=None,
+                        type=str,
+                        help="Model name as output prefix to indentify each running of experiment.")
+    parser.add_argument("--cn_dir",
+                        default=None,
+                        type=str,
+                        required=True,
+                        help="The directory where important positions are stored.")
+
+    # Other parameters
+    parser.add_argument("--max_seq_length",
+                        default=128,
+                        type=int,
+                        help="The maximum total input sequence length after WordPiece tokenization. \n"
+                            "Sequences longer than this will be truncated, and sequences shorter \n"
+                            "than this will be padded.")
+    parser.add_argument("--no_cuda",
+                        default=False,
+                        action='store_true',
+                        help="Whether not to use CUDA when available")
+    parser.add_argument("--gpu_id",
+                        type=str,
+                        default='0',
+                        help="available gpu_id id")
+    parser.add_argument('--seed',
+                        type=int,
+                        default=42,
+                        help="random seed for initialization")
+    parser.add_argument("--enhance_cn_num",
+                        default=20,
+                        type=int,
+                        help="The number of context-aware neurons to be erased")
+    parser.add_argument("--enhance_strength",
+                        type=float,
+                        required=True,
+                        help="The factor by which the weights of the context neurons need to be enhanced.")
+    
+    parser.add_argument("--do_random_cn",
+                        default=False,
+                        action='store_true',
+                        help="Set this flag if you want to randomly select context-aware neurons to operate on")
+
+    parser.add_argument("--use_instruction_prompt",
+                        default=False,
+                        action='store_true',
+                        help="Set this flag if you want to use instruction prompt.")
+    parser.add_argument("--instruction_prompt_type",
+                        type=str)
+    parser.add_argument("--max_new_tokens",
+                        default=256,
+                        type=int,
+                        help="The maximum number of new tokens to generate")
+    parser.add_argument("--no_of_samples",
+                        default=20,
+                        type=int,
+                        help="The number of samples to generate for evaluation")
+    parser.add_argument("--batch_size",
+                        default=20,
+                        type=int,
+                        help="Batch size for evaluation")
+
+    args = parser.parse_args()
+
+    # set device
+    if args.no_cuda or not torch.cuda.is_available():
+        device = torch.device("cpu")
+        n_gpu = 0
+    elif len(args.gpu_id) == 1:
+        device = torch.device("cuda:%s" % args.gpu_id)
+        n_gpu = 1
+    else:
+        # !!! to implement multi-gpus
+        pass
+    logger.info("device: {} n_gpu: {}, distributed training: {}".format(device, n_gpu, bool(n_gpu > 1)))
+
+    # set random seeds
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    if n_gpu > 0:
+        torch.cuda.manual_seed_all(args.seed)
+        
+    # No need to limit max_new_tokens since we'll set the correct max_length below
+
+    os.makedirs(args.output_dir, exist_ok=True)
+    os.makedirs(args.metric_dir, exist_ok=True)
+
+
+    # ========================== load model and tokenizer ===============================
+    # Clear CUDA before loading model
+    logger.info("***** Clearing CUDA cache before model loading *****")
+    torch.cuda.empty_cache()
+    
+    # Optimize config loading
+    logger.info(f"Loading model from {args.model_path}")
+    
+    # Load tokenizer first (smaller memory footprint)
+    tokenizer = AutoTokenizer.from_pretrained(
+        args.model_path,
+        use_fast=True,  # Use fast tokenizer for better performance
+    )
+    
+    # Optimize model loading with torch.cuda.amp for mixed precision
+    with torch.cuda.amp.autocast():
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model_path,
+            use_cache=True,
+            low_cpu_mem_usage=True,
+            torch_dtype=torch.float16,  # Use fp16 for faster computation
+            device_map=device,
+        )
+    
+    # Set model to evaluation mode immediately to free memory
+    model.eval()
+    
+    logger.info("***** Model loaded successfully, clearing cache *****")
+    torch.cuda.empty_cache()
+
+    
+    # calculate and enhance context neurons with performance optimizations
+    if args.enhance_strength != 1.0:
+        logger.info(f'Evaluating enhanced model with strength {args.enhance_strength}...')
+        # Use torch.cuda.amp for mixed precision during enhancement
+        with torch.cuda.amp.autocast():
+            model, cns = enhance_neurons(args=args, model=model)
+        
+        # Clear CUDA memory after enhancement
+        logger.info("***** CUDA.empty_cache() after enhancement *****")
+        torch.cuda.empty_cache()
+    else:
+        logger.info(f'Evaluating original model...')
+        cns = []
+
+
+    logger.info("***** Running evaluation on GSM8K using lm-evaluation-harness *****")
+    
+    # Set environment variables properly to avoid warnings
+    # HF_HOME is the recommended replacement for TRANSFORMERS_CACHE
+    os.environ["HF_HOME"] = os.environ.get("HF_HOME", os.path.expanduser("~/.cache/huggingface"))
+    # Don't remove TRANSFORMERS_CACHE if it exists as it might be used by other code
+    # Just log a note about it
+    if "TRANSFORMERS_CACHE" in os.environ:
+        logger.info("Note: TRANSFORMERS_CACHE is deprecated and will be removed in v5 of Transformers. Using HF_HOME instead.")
+    
+    # Pass model args correctly as a dictionary for the HFLM constructor
+    # Note on max_length: The lm_eval library hardcodes max_gen_toks=256 in the HFLM class.
+    # In generate_until method, it calculates max_ctx_len = max_length - max_gen_toks
+    # and requires max_ctx_len > 0, so max_length must be > 256.
+    # That's why we set max_length to args.max_new_tokens + 256 here.
+    model_args = {
+        "pretrained": model,  # Pass the model instance
+        "tokenizer": tokenizer,  # Pass the tokenizer
+        "max_length": args.max_new_tokens + 256,  # Maximum tokens to generate + context length (hardcoded max_gen_toks in library is 256)
+        "device": str(device),  # Device to use
+    }
+    samples_out_path = os.path.join(args.output_dir, f"gsm8k-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}")
+
+    # Use a context manager for temporary directory with cleanup
+    with tempfile.TemporaryDirectory() as temp_model_dir:
+        logger.info(f"Saving model to temporary directory: {temp_model_dir}")
+        
+        # Use torch.jit.save for faster saving if possible
+        try:
+            # Faster saving with minimal files
+            model.save_pretrained(
+                temp_model_dir,
+                safe_serialization=True,  # Use safetensors for faster saving
+                max_shard_size="2GB"      # Optimize shard size for faster saving
+            )
+            tokenizer.save_pretrained(temp_model_dir)
+            logger.info("Model saved successfully using optimized method")
+        except Exception as e:
+            logger.warning(f"Optimized saving failed: {e}, falling back to standard save")
+            model.save_pretrained(temp_model_dir)
+            tokenizer.save_pretrained(temp_model_dir)
+        
+        # Free up GPU memory before running subprocess - use del for more aggressive cleanup
+        logger.info("Freeing up GPU memory by moving model to CPU and clearing cache")
+        model_cpu = model.to('cpu')  # Keep a CPU copy
+        del model  # Delete the original model
+        torch.cuda.empty_cache()  # Clear CUDA cache
+        
+        # Set various optimization environment variables
+        env = os.environ.copy()
+        env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True,max_split_size_mb:128"
+        env["TOKENIZERS_PARALLELISM"] = "true"  # Enable parallel tokenization
+        env["TF_CPP_MIN_LOG_LEVEL"] = "2"      # Reduce TensorFlow logging noise
+        
+        # 3. Construct the command-line arguments for the harness with optimized settings
+        command = [
+            "lm_eval",
+            "--model", "hf",
+            "--model_args", f"pretrained={temp_model_dir},trust_remote_code=True,load_in_8bit=True,low_cpu_mem_usage=True,use_fast_tokenizer=True",
+            "--tasks", "gsm8k",
+            "--num_fewshot", "1",
+            "--limit", str(args.no_of_samples),  # Limit to the number of samples specified
+            "--output_path", samples_out_path,
+            "--log_samples",
+            "--device", str(device),
+            "--batch_size", str(args.batch_size),  # Use batching for better throughput
+        ]
+
+        # 4. Execute the harness as a subprocess with optimized settings
+        logger.info(f"Running command: {' '.join(command)}")
+        
+        # Use subprocess with optimized settings
+        try:
+            subprocess_result = subprocess.run(
+                command, 
+                capture_output=True, 
+                text=True, 
+                env=env,
+                timeout=3000  # 45 minute timeout as safeguard
+            )
+            
+            if subprocess_result.returncode != 0:
+                logger.error("lm-evaluation-harness command failed!")
+                logger.error(f"STDOUT: {subprocess_result.stdout}")
+                logger.error(f"STDERR: {subprocess_result.stderr}")
+                sys.exit(1) # Exit if the command failed
+            
+            logger.info("lm-evaluation-harness command completed successfully.")
+        except subprocess.TimeoutExpired:
+            logger.error("lm-evaluation-harness command timed out after 45 minutes")
+            sys.exit(1)
+            
+        # Restore model to GPU
+        model = model_cpu.to(device)
+        del model_cpu  # Clean up CPU copy
+
+        # Clear CUDA memory after subprocess execution
+        logger.info("***** CUDA.empty_cache() *****")
+        torch.cuda.empty_cache()
+        
+        # Move model back to the original device
+        model = model.to(device)
+
+    # Extract important results from stdout instead of printing everything
+    logger.info("--- lm_eval Results Summary ---")
+    
+    # Only extract the relevant results section from stdout
+    results_lines = []
+    in_results_section = False
+    for line in subprocess_result.stdout.split('\n'):
+        if "Results for gsm8k" in line:
+            in_results_section = True
+        if in_results_section:
+            results_lines.append(line)
+            print(line)
+        if in_results_section and line.strip() == "":
+            in_results_section = False
+    
+    logger.info("--- End of Results Summary ---")
+    
+    # Aggressive memory cleanup before exiting
+    logger.info("***** Final memory cleanup *****")
+    del model
+    del tokenizer
+    torch.cuda.empty_cache()
+    
+    # Force garbage collection
+    import gc
+    gc.collect()
+
+
+if __name__ == "__main__":
+    main()
