@@ -36,12 +36,12 @@ nvidia-smi
 gpu_id=${1:-0}
 
 python src/plot_accuracy_graph.py \
-    --title "Accuracy across different Neuron Counts" \
-    --input_lists "[[20, 40, 60, 80, 100, 200], [20, 40, 60, 80, 100, 200], [20, 60, 100]]" \
-    --output_lists "[[0.199, 0.193, 0.191, 0.203, 0.164, 0.164],[0.204, 0.197, 0.213, 0.201, 0.201, 0.197], [0.192, 0.185, 0.184]]" \
-    --name "['AA (x5)', 'IG (x6)', 'Random(x5)']" \
-    --color "['red', 'blue', 'green']" \
-    --x_label "No of Neurons" \
-    --y_label "Accuracy" \
-    --output_path plots/accuracy_graphs/All_accuracy.png
+    --title "Avg Tokens across IG Enhancements" \
+    --input_lists "[0,1,4,5,6,7]" \
+    --output_lists "[98.216, 98.72, 101.61, 100.49, 99.47, 99.62]" \
+    --name "['20 Neurons']" \
+    --color "['red']" \
+    --x_label "Enhancement Rate" \
+    --y_label "Number of Tokens" \
+    --output_path plots/accuracy_graphs/IG_avg_tokens.png
 echo "Job finished at $(date)"
