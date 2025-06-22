@@ -42,7 +42,8 @@ def analysis_context_file(filename, metric='all_attr_gold'):
     for rlt in rlts_bag:
         metric_triplets = rlt[metric]
         metric_triplets.sort(key=lambda x: x[2], reverse=True)
-        cn_bag = metric_triplets[:20]
+        # cn_bag = metric_triplets[:20]
+        cn_bag = metric_triplets
         cn_bag_list.append(cn_bag)
     return cn_bag_list
 

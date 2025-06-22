@@ -5,7 +5,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --gres=gpu:a100:1
+#SBATCH --gres=gpu:1
 #SBATCH --mem=120G
 #SBATCH --time=5:00:00
 
@@ -35,6 +35,6 @@ nvidia-smi
 
 python src/IG/2_get_cns.py \
     --result_dir results/attribution/IG/AddSub_combined \
-    --cn_dir results/cn/IG/AddSub_combined \
+    --cn_dir results/cn/IG/AddSub_combined_all \
     --model_name llama-2-7b-chat \
     --dataset_name AddSub

@@ -1,0 +1,15 @@
+File,Token Count,Prediction Count, Avg
+gsm8k-llama-2-7b-chat-40-5.0/__tmp__job.15557669__tmpe3e1u56q/samples_gsm8k_2025-06-16T17-18-04.794149.jsonl,137064,1500,91.376
+gsm8k-llama-2-7b-chat-60-5.0/__tmp__job.15557669__tmp8thrijp4/samples_gsm8k_2025-06-16T17-52-29.655931.jsonl,135742,1500,90.49466666666666
+gsm8k-llama-2-7b-chat-100-5.0/__tmp__job.15557669__tmpig8_cdiy/samples_gsm8k_2025-06-16T19-02-52.437885.jsonl,131988,1500,87.992
+gsm8k-llama-2-7b-chat-200-5.0/__tmp__job.15557669__tmpe9vtegdf/samples_gsm8k_2025-06-16T19-36-01.238115.jsonl,131988,1500,87.992
+gsm8k-llama-2-7b-chat-20-5.0/__tmp__job.15557669__tmplcejc7sx/samples_gsm8k_2025-06-16T16-45-57.004254.jsonl,131820,1500,87.88
+gsm8k-llama-2-7b-chat-80-5.0/__tmp__job.15557669__tmp_ov576nu/samples_gsm8k_2025-06-16T18-28-43.419195.jsonl,131324,1500,87.54933333333334
+gsm8k-llama-2-7b-chat-20-20.0/__tmp__job.15557067__tmp9skmgrp6/samples_gsm8k_2025-06-16T15-09-05.285234.jsonl,7400,40,185.0
+gsm8k-llama-2-7b-chat-20-0.0/__tmp__job.15557067__tmpx8cg6wdd/samples_gsm8k_2025-06-16T15-01-37.483118.jsonl,4314,40,107.85
+gsm8k-llama-2-7b-chat-20-5.0/__tmp__job.15557067__tmpjg7m9dua/samples_gsm8k_2025-06-16T15-04-21.060798.jsonl,4294,40,107.35
+gsm8k-llama-2-7b-chat-20-6.0/__tmp__job.15557510__tmpoy8bx5re/samples_gsm8k_2025-06-16T16-05-21.599235.jsonl,4284,40,107.1
+gsm8k-llama-2-7b-chat-20-10.0/__tmp__job.15557067__tmpul__uxxt/samples_gsm8k_2025-06-16T15-06-43.247195.jsonl,4126,40,103.15
+gsm8k-llama-2-7b-chat-20-4.0/__tmp__job.15557510__tmpdmietn8y/samples_gsm8k_2025-06-16T16-02-59.219095.jsonl,4020,40,100.5
+gsm8k-llama-2-7b-chat-20-3.0/__tmp__job.15557510__tmpckgeeqwr/samples_gsm8k_2025-06-16T16-00-06.685389.jsonl,3838,40,95.95
+gsm8k-llama-2-7b-chat-20-7.0/__tmp__job.15557510__tmp7k_xse8i/samples_gsm8k_2025-06-16T16-07-53.792374.jsonl,3836,40,95.9

@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=count_prediction_tokens_gsm8k
-#SBATCH --output="IG/output/o_count_prediction_tokens_gsm8k_%j.out"
-#SBATCH --error="IG/error/err_count_prediction_tokens_gsm8k_%j.out"
+#SBATCH --output="AA/output/o_count_prediction_tokens_gsm8k_%j.out"
+#SBATCH --error="AA/error/err_count_prediction_tokens_gsm8k_%j.out"
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
@@ -37,7 +37,7 @@ nvidia-smi
 gpu_id=${1:-0}
 
 python src/count_prediction_tokens.py \
-    --input_dir eval_results/dev_results/IG/gsm8k_random_combined_harness/outputs \
-    --output_file eval_results/dev_results/IG/gsm8k_random_combined_harness/length/count_prediction_tokens.jsonl
+    --input_dir eval_results/dev_results/AA/gsm8k_harness/outputs \
+    --output_file eval_results/dev_results/IG/gsm8k_harness/length/count_prediction_tokens2.jsonl
 
 echo "Job finished at $(date)"

@@ -5,6 +5,7 @@ import os
 import glob
 import sys
 import logging
+import re
 from transformers import AutoTokenizer
 
 # Configure logging
@@ -14,6 +15,25 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 logger = logging.getLogger(__name__)
+
+def preprocess_text_for_counting(text):
+    """
+    Preprocess text for token counting with specific conditions:
+    1. Remove newlines
+    2. Truncate at the first occurrence of "Note" (case insensitive)
+    """
+    if not text:
+        return ""
+    
+    # Remove newlines
+    text = text.replace('\n', '')
+    
+    # Find the first occurrence of "note" (case insensitive) and truncate
+    note_match = re.search(r'\bnote\b', text, re.IGNORECASE)
+    if note_match:
+        text = text[:note_match.start()]
+    
+    return text
 
 def count_tokens(text, tokenizer):
     if not text:
@@ -81,9 +101,12 @@ def process_jsonl_file(file_path, tokenizer):
                             for resp_list in data["resps"]:
                                 for resp_text in resp_list:
                                     if resp_text and resp_text != "[invalid]":
+                                        # Preprocess text according to specified conditions
+                                        processed_text = preprocess_text_for_counting(resp_text)
                                         num_predictions += 1
-                                        total_tokens += count_tokens(resp_text, tokenizer)
-                                        logger.debug(f"Counted {count_tokens(resp_text, tokenizer)} tokens from response in line {line_number}")
+                                        token_count = count_tokens(processed_text, tokenizer)
+                                        total_tokens += token_count
+                                        logger.debug(f"Counted {token_count} tokens from response in line {line_number} (after preprocessing)")
                         
                 except json.JSONDecodeError as e:
                     logger.error(f"Error decoding JSON at line {line_number} in file {file_path}: {e}")
