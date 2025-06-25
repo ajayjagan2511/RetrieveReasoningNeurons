@@ -58,79 +58,241 @@ def get_information(prompt, example, args, tokenizer):
 
 
 def completion_task_generation(model, tokenizer, args, prompt_with_context, prompt_without_context, device):
-    tokenized_inputs = tokenizer(prompt_with_context, return_tensors="pt")
-    input_ids = tokenized_inputs["input_ids"].to(device)
-    attention_mask = tokenized_inputs["attention_mask"].to(device)
 
-    if not args.use_cad_decoding: # use greedy decoding
-        generate_ids = model.generate(input_ids=input_ids, 
-                                        do_sample=True,
-                                        temperature=0.7,
-                                        top_p=0.9,
-                                        max_new_tokens=args.max_new_tokens,
-                                        pad_token_id=tokenizer.eos_token_id,
-                                        attention_mask=attention_mask)
-        full_prediction = tokenizer.decode(generate_ids[0], skip_special_tokens=True)[len(prompt_with_context):]
+    # Set padding token if not already set
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    
+    is_batch = isinstance(prompt_with_context, list)
+    if not is_batch:
+        prompts_with_context = [prompt_with_context]
+        prompts_without_context = [prompt_without_context]
+    else:
+        prompts_with_context = prompt_with_context
+        prompts_without_context = prompt_without_context
+    
+    batch_size = len(prompts_with_context)
+    all_predictions = []
+    all_numeric_answers = []
+
+    if not args.use_contrastive_decoding:
+
+        tokenized_inputs = tokenizer(prompts_with_context, 
+                                   return_tensors="pt", 
+                                   padding=True, 
+                                   truncation=True,
+                                   max_length=args.max_seq_length)
         
-        from typing import Optional, Union
+        input_ids_batch = tokenized_inputs["input_ids"].to(device)
+        attention_mask_batch = tokenized_inputs["attention_mask"].to(device)
+        
+        with torch.no_grad():
+            generate_ids = model.generate(
+                input_ids=input_ids_batch,
+                attention_mask=attention_mask_batch,
+                do_sample=True,
+                temperature=0.7,
+                top_p=0.9,
+                max_new_tokens=args.max_new_tokens,
+                pad_token_id=tokenizer.eos_token_id
+            )
+        
+        # Process each example in the batch
+        for i in range(batch_size):
+            generated_tokens = generate_ids[i][input_ids_batch.shape[1]:]
+            full_prediction = tokenizer.decode(generated_tokens, skip_special_tokens=True)
+            numeric_answer = extract_numeric_answer(full_prediction)
+            all_predictions.append(full_prediction)
+            all_numeric_answers.append(numeric_answer)
 
-        # It assumes 'full_prediction' (str) exists and aims to produce 'numeric_answer'.
+        # with torch.no_grad():
+        #     for _ in range(args.max_new_tokens):
 
-        numeric_answer: Optional[Union[int, float]] = None
+        #         outputs = model(input_ids).logits
+        #         next_token_logits = outputs[:, -1, :]
+        #         adjusted_probs = F.softmax(next_token_logits / 0.7, dim=-1)  # temperature = 0.7
 
-        # Ensure full_prediction is not empty or just whitespace
-        if full_prediction and full_prediction.strip():
+        #         next_token = torch.argmax(adjusted_probs, dim=-1).unsqueeze(-1)
+        #         input_ids = torch.cat([input_ids, next_token_id.to(wo_input_ids.device)], dim=1)
+        #         style_output_tokens.append(next_token.item())
+        #         if next_token.item() == tokenizer.eos_token_id:
+        #             break
 
-            # 1. Define robust keywords and a powerful regex for number extraction
-            keywords = [
-                "the final answer is", "the answer is", "the result is", "is equal to",
-                "the final value is", "which is", "is:", "ANSWER:"
-            ]
-            # This regex handles integers, decimals, negatives, and commas
-            num_regex = r'(-?\d{1,3}(?:,\d{3})*\.\d+|-?\d{1,3}(?:,\d{3})*|-?\.\d+)'
-
-            # 2. Main Logic: Search from the end of the text backward for keywords
-            answer_found = False
-            for line in reversed(full_prediction.strip().split('\n')):
-                line_lower = line.lower()
-                for keyword in keywords:
-                    if keyword in line_lower:
-                        # Find where the keyword ends to start searching for a number
-                        start_pos = line_lower.find(keyword) + len(keyword)
-                        substring_after_keyword = line[start_pos:]
+    else:  # use contrastive decoding
+        
+        tokenized_with_context = tokenizer(prompts_with_context,
+                                         return_tensors="pt",
+                                         padding=True,
+                                         truncation=True,
+                                         max_length=args.max_seq_length)
+ 
+        tokenized_without_context = tokenizer(prompts_without_context,
+                                            return_tensors="pt",
+                                            padding=True,
+                                            truncation=True,
+                                            max_length=args.max_seq_length)
+        
+        input_ids_with_ctx = tokenized_with_context["input_ids"].to(device)
+        attention_mask_with_ctx = tokenized_with_context["attention_mask"].to(device)
+        input_ids_without_ctx = tokenized_without_context["input_ids"].to(device)
+        attention_mask_without_ctx = tokenized_without_context["attention_mask"].to(device)
+        
+        # Initialize generated tokens for each example
+        all_generated_token_ids = [[] for _ in range(batch_size)]
+        finished_sequences = [False] * batch_size
+        
+        # Use mixed precision for faster inference
+        dtype_context = torch.autocast(device_type='cuda', dtype=torch.float16) if args.use_mixed_precision else torch.no_grad()
+        with dtype_context:
+            for step in range(args.max_new_tokens):
+                # Early stopping check
+                if all(finished_sequences):
+                    break
+                
+                with torch.no_grad():
+                    # Get logits for both contexts in parallel but separately
+                    outputs_with_ctx = model(input_ids=input_ids_with_ctx, attention_mask=attention_mask_with_ctx)
+                    outputs_without_ctx = model(input_ids=input_ids_without_ctx, attention_mask=attention_mask_without_ctx)
+                    
+                    logits_with_ctx = outputs_with_ctx.logits[:, -1, :]  # [batch_size, vocab_size]
+                    logits_without_ctx = outputs_without_ctx.logits[:, -1, :]  # [batch_size, vocab_size]
+                    
+                    # Apply contrastive formula vectorized across batch
+                    log_probs_with_ctx = F.log_softmax(logits_with_ctx, dim=-1)
+                    log_probs_without_ctx = F.log_softmax(logits_without_ctx, dim=-1)
+                    
+                    # Contrastive decoding formula: p_ctx + alpha * (p_ctx - p_no_ctx)
+                    alpha = args.contrastive_alpha
+                    contrastive_log_probs = log_probs_with_ctx + alpha * (log_probs_with_ctx - log_probs_without_ctx)
+                    
+                    # CRITICAL FIX: Filter out special tokens that should not be generated
+                    # The root cause was <s> token being selected, causing orthogonal first words
+                    for i in range(batch_size):
+                        if not finished_sequences[i]:
+                            # Mask out special tokens that should never be generated
+                            special_tokens_to_mask = [
+                                tokenizer.bos_token_id,  # <s> - beginning of sequence  
+                                tokenizer.pad_token_id,  # <pad> - padding token
+                            ]
+                            
+                            for token_id in special_tokens_to_mask:
+                                if token_id is not None:
+                                    contrastive_log_probs[i, token_id] = float('-inf')  # Make impossible to select
+                    
+                    # Simple repetition penalty: slightly reduce probability of recently used tokens
+                    for i in range(batch_size):
+                        if not finished_sequences[i] and len(all_generated_token_ids[i]) > 0:
+                            # Only penalize if the same token appears in last 2 positions
+                            recent_tokens = all_generated_token_ids[i][-2:]
+                            for token_id in recent_tokens:
+                                contrastive_log_probs[i, token_id] -= 5 
+                    
+                    # Use argmax for deterministic generation (better for reasoning)
+                    next_token_ids = torch.argmax(contrastive_log_probs, dim=-1)
+                    
+                    # Update sequences and check for completion
+                    next_tokens_list = []
+                    for i in range(batch_size):
+                        if not finished_sequences[i]:
+                            token_id = next_token_ids[i].item()
+                            all_generated_token_ids[i].append(token_id)
+                            
+                            # Check if this sequence is finished
+                            if token_id == tokenizer.eos_token_id:
+                                finished_sequences[i] = True
                         
-                        # Find the first valid number in the rest of the line
-                        match = re.search(num_regex, substring_after_keyword)
-                        if match:
-                            try:
-                                number_str = match.group(0).replace(',', '')
-                                # Convert to int if it has no decimal part, otherwise float
-                                if "." in number_str:
-                                    numeric_answer = float(number_str)
-                                else:
-                                    numeric_answer = int(number_str)
-                                answer_found = True
-                                break  # Exit the inner keyword loop
-                            except (ValueError, IndexError):
-                                continue # Skip if conversion fails
-                if answer_found:
-                    break  # Exit the outer line loop
+                        # For updating input_ids, use the token even for finished sequences
+                        next_tokens_list.append(next_token_ids[i])
+                
+                # Update input sequences for next step
+                next_tokens_tensor = torch.stack(next_tokens_list).unsqueeze(1)  # [batch_size, 1]
+                
+                input_ids_with_ctx = torch.cat([input_ids_with_ctx, next_tokens_tensor], dim=1)
+                input_ids_without_ctx = torch.cat([input_ids_without_ctx, next_tokens_tensor], dim=1)
+                
+                # Update attention masks
+                attention_mask_with_ctx = torch.cat([
+                    attention_mask_with_ctx,
+                    torch.ones((batch_size, 1), dtype=torch.long, device=attention_mask_with_ctx.device)
+                ], dim=1)
+                attention_mask_without_ctx = torch.cat([
+                    attention_mask_without_ctx,
+                    torch.ones((batch_size, 1), dtype=torch.long, device=attention_mask_without_ctx.device)
+                ], dim=1)
+        
+        # Decode all predictions
+        for i in range(batch_size):
+            full_prediction = tokenizer.decode(all_generated_token_ids[i], skip_special_tokens=True)
+            numeric_answer = extract_numeric_answer(full_prediction)
+            all_predictions.append(full_prediction)
+            all_numeric_answers.append(numeric_answer)
+    
+    # Return single values for single example, lists for batch
+    if is_batch:
+        return all_predictions, all_numeric_answers
+    else:
+        return all_predictions[0], all_numeric_answers[0]
 
-            # 3. Fallback Logic: If the keyword search failed, find the last number in the entire string
-            if numeric_answer is None:
-                all_numbers_found = re.findall(num_regex, full_prediction)
-                if all_numbers_found:
-                    try:
-                        last_number_str = all_numbers_found[-1].replace(',', '')
-                        if "." in last_number_str:
-                            numeric_answer = float(last_number_str)
-                        else:
-                            numeric_answer = int(last_number_str)
-                    except (ValueError, IndexError):
-                        # If the last number is somehow invalid, ensure it's None
-                        numeric_answer = None
 
-    return full_prediction, numeric_answer
+def extract_numeric_answer(full_prediction):
+    """Extract numeric answer from prediction text"""
+    from typing import Optional, Union
+    
+    numeric_answer: Optional[Union[int, float]] = None
+
+    # Ensure full_prediction is not empty or just whitespace
+    if full_prediction and full_prediction.strip():
+
+        # 1. Define robust keywords and a powerful regex for number extraction
+        keywords = [
+            "the final answer is", "the answer is", "the result is", "is equal to",
+            "the final value is", "which is", "is:", "ANSWER:"
+        ]
+        # This regex handles integers, decimals, negatives, and commas
+        num_regex = r'(-?\d{1,3}(?:,\d{3})*\.\d+|-?\d{1,3}(?:,\d{3})*|-?\.\d+)'
+
+        # 2. Main Logic: Search from the end of the text backward for keywords
+        answer_found = False
+        for line in reversed(full_prediction.strip().split('\n')):
+            line_lower = line.lower()
+            for keyword in keywords:
+                if keyword in line_lower:
+                    # Find where the keyword ends to start searching for a number
+                    start_pos = line_lower.find(keyword) + len(keyword)
+                    substring_after_keyword = line[start_pos:]
+                    
+                    # Find the first valid number in the rest of the line
+                    match = re.search(num_regex, substring_after_keyword)
+                    if match:
+                        try:
+                            number_str = match.group(0).replace(',', '')
+                            # Convert to int if it has no decimal part, otherwise float
+                            if "." in number_str:
+                                numeric_answer = float(number_str)
+                            else:
+                                numeric_answer = int(number_str)
+                            answer_found = True
+                            break  # Exit the inner keyword loop
+                        except (ValueError, IndexError):
+                            continue # Skip if conversion fails
+            if answer_found:
+                break  # Exit the outer line loop
+
+        # 3. Fallback Logic: If the keyword search failed, find the last number in the entire string
+        if numeric_answer is None:
+            all_numbers_found = re.findall(num_regex, full_prediction)
+            if all_numbers_found:
+                try:
+                    last_number_str = all_numbers_found[-1].replace(',', '')
+                    if "." in last_number_str:
+                        numeric_answer = float(last_number_str)
+                    else:
+                        numeric_answer = int(last_number_str)
+                except (ValueError, IndexError):
+                    # If the last number is somehow invalid, ensure it's None
+                    numeric_answer = None
+
+    return numeric_answer
 
 
 
@@ -206,10 +368,10 @@ def main():
                         default=False,
                         action='store_true',
                         help="Set this flag if you want to randomly select context-aware neurons to operate on")
-    parser.add_argument("--use_cad_decoding",
+    parser.add_argument("--use_contrastive_decoding",
                         default=False,
                         action='store_true',
-                        help="Set this flag if you want to use CAD decoding.")
+                        help="Set this flag if you want to use contrastive decoding.")
     parser.add_argument("--use_instruction_prompt",
                         default=False,
                         action='store_true',
@@ -220,6 +382,26 @@ def main():
                         default=256,
                         type=int,
                         help="The maximum number of new tokens to generate")
+    parser.add_argument("--batch_size",
+                        default=1,
+                        type=int,
+                        help="Batch size for processing multiple examples together to better utilize GPU memory")
+    parser.add_argument("--percentage",
+                        default=False,
+                        action='store_true',
+                        help="Set this flag to treat enhance_cn_num as percentage of total available neurons instead of absolute number")
+    parser.add_argument("--use_cache",
+                        default=True,
+                        action='store_true',
+                        help="Use KV cache for faster generation")
+    parser.add_argument("--contrastive_alpha",
+                        default=2,
+                        type=float,
+                        help="Alpha parameter for contrastive decoding")
+    parser.add_argument("--use_mixed_precision",
+                        default=True,
+                        action='store_true',
+                        help="Use mixed precision for faster inference")
 
     args = parser.parse_args()
 
@@ -257,9 +439,10 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(args.model_path)
     model = AutoModelForCausalLM.from_pretrained(
         args.model_path,
-        use_cache=True,
+        use_cache=args.use_cache,
         low_cpu_mem_usage=True,
         device_map=device,
+        torch_dtype=torch.float16 if args.use_mixed_precision else torch.float32,
     )
 
     if "llama" in args.model_name:
@@ -273,9 +456,10 @@ def main():
     # torch.cuda.empty_cache()
 
     print(f'evaluating {args.model_name} with {args.dataset_name}...')
-    if args.use_cad_decoding:
-        print('Using CAD decoding...')
-    
+    print(f'Using batch_size: {args.batch_size}')
+    if args.use_contrastive_decoding:
+        print('Using contrastive decoding...')
+
     # calculate and enhance context neurons
     if args.enhance_strength != 1.0:
         print(f'Eval enhanced model...')
@@ -286,41 +470,104 @@ def main():
     # trap_correct = 0
     predictions = []
 
-    for idx, example in enumerate(tqdm(data)):
-        prompts_info = get_prompts(example, args)
-        question, question_with_cot = prompts_info["question"], prompts_info["question_with_cot"]
+    # Process data in batches
+    for batch_start in tqdm(range(0, len(data), args.batch_size), desc="Processing batches"):
+        batch_end = min(batch_start + args.batch_size, len(data))
+        batch_data = data[batch_start:batch_end]
         
-        if idx == 0:
-            print(question_with_cot)
-            print('-'*50)
-
-        tokens_info = get_information(question_with_cot, example, args, tokenizer)
-        if tokens_info == None:
-            print(f"skip example with id: {idx}")
-            continue
-
-
-        full_prediction, pred_label = completion_task_generation(model, tokenizer, args, question_with_cot, question, device)
-        prediction = {
-            'prompt': question_with_cot,
-            'full_prediction': full_prediction,
-            'pred_label': pred_label,
-            'final_answer': tokens_info["final_answer"],
-            'tokens': tokens_info["tokens"],               
-        }
-        predictions.append(prediction)
-        total += 1
-        if pred_label == tokens_info["final_answer"]:
-            correct += 1
-        # if pred_label == tokens_info["trap_obj"]:
-        #     trap_correct += 1
-
+        # For contrastive decoding with large batches, split into smaller chunks to avoid OOM
+        effective_batch_size = args.batch_size
+        if args.use_contrastive_decoding and args.batch_size > 10:
+            effective_batch_size = min(10, args.batch_size)  # Limit to 10 for contrastive decoding
         
+        # Process in sub-batches if needed
+        for sub_batch_start in range(0, len(batch_data), effective_batch_size):
+            sub_batch_end = min(sub_batch_start + effective_batch_size, len(batch_data))
+            sub_batch_data = batch_data[sub_batch_start:sub_batch_end]
+            
+            # Prepare batch inputs
+            batch_prompts_with_context = []
+            batch_prompts_without_context = []
+            batch_examples_info = []
+            batch_indices = []
+            
+            for idx, example in enumerate(sub_batch_data):
+                prompts_info = get_prompts(example, args)
+                question, question_with_cot = prompts_info["question"], prompts_info["question_with_cot"]
+                
+                tokens_info = get_information(question_with_cot, example, args, tokenizer)
+                if tokens_info == None:
+                    print(f"skip example with id: {batch_start + sub_batch_start + idx}")
+                    continue
+                
+                batch_prompts_with_context.append(question_with_cot)
+                batch_prompts_without_context.append(question)
+                batch_examples_info.append(tokens_info)
+                batch_indices.append(batch_start + sub_batch_start + idx)
+            
+            # Print first example for debugging
+            if batch_start == 0 and sub_batch_start == 0 and batch_prompts_with_context:
+                print(batch_prompts_with_context[0])
+                print('-'*50)
+            
+            if not batch_prompts_with_context:
+                continue  # Skip if all examples in batch were filtered out
+            
+            # Process the batch (pass lists for batch processing)
+            batch_predictions, batch_pred_labels = completion_task_generation(
+                model, tokenizer, args, 
+                batch_prompts_with_context, 
+                batch_prompts_without_context, 
+                device
+            )
+            
+            # Process results
+            for i, (full_prediction, pred_label) in enumerate(zip(batch_predictions, batch_pred_labels)):
+                tokens_info = batch_examples_info[i]
+                prompt = batch_prompts_with_context[i]
+                
+                prediction = {
+                    'prompt': prompt,
+                    'full_prediction': full_prediction,
+                    'pred_label': pred_label,
+                    'final_answer': tokens_info["final_answer"],             
+                }
+                predictions.append(prediction)
+                total += 1
+                
+                # Handle type mismatch: convert both to same type for comparison
+                try:
+                    # Try to convert final_answer to number for comparison
+                    final_answer_str = tokens_info["final_answer"].strip()
+                    
+                    # More robust numeric check using float conversion
+                    try:
+                        expected_answer = float(final_answer_str)
+                        # Convert to int if it's a whole number (no decimal part)
+                        if expected_answer.is_integer():
+                            expected_answer = int(expected_answer)
+                    except ValueError:
+                        # Not a number, keep as string
+                        expected_answer = final_answer_str
+                    
+                    # Compare pred_label (number/None) with expected_answer
+                    if pred_label is not None and pred_label == expected_answer:
+                        correct += 1
+                    elif pred_label is None and str(pred_label) == final_answer_str:
+                        correct += 1
+                except (ValueError, AttributeError):
+                    # Fallback: compare as strings
+                    if str(pred_label) == str(tokens_info["final_answer"]):
+                        correct += 1
+       
     acc = correct / total
-    # trap_acc = trap_correct / total
 
-    with open(os.path.join(args.output_dir, f'{args.dataset_name}-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}-prediction.json'), 'w') as fout:
-        json.dump(predictions, fout, indent=2)
+    if args.use_contrastive_decoding:
+        with open(os.path.join(args.output_dir, f'{args.dataset_name}-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}-contrastive-prediction.json'), 'w') as fout:
+            json.dump(predictions, fout, indent=2)
+    else:
+        with open(os.path.join(args.output_dir, f'{args.dataset_name}-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}-prediction.json'), 'w') as fout:
+            json.dump(predictions, fout, indent=2)
 
     if args.enhance_strength != 1.0:
         print(f'======================================== {args.dataset_name} {args.model_name} ===========================================')
@@ -343,8 +590,8 @@ def main():
                 }
                 fout.write(json.dumps(metrics_json) + "\n")
         else:
-            if args.use_cad_decoding:
-                file_out_path = os.path.join(args.metric_dir, f"{args.dataset_name}-{args.model_name}-CAD-all-metrics.json")
+            if args.use_contrastive_decoding:
+                file_out_path = os.path.join(args.metric_dir, f"{args.dataset_name}-{args.model_name}-contrastive-all-metrics.json")
             elif args.use_instruction_prompt:
                 file_out_path = os.path.join(args.metric_dir, f"{args.dataset_name}-{args.model_name}-{args.instruction_prompt_type}-all-metrics.json")
             else:
@@ -381,8 +628,8 @@ def main():
                 }
                 fout.write(json.dumps(metrics_json) + "\n")
         else:
-            if args.use_cad_decoding:
-                file_out_path = os.path.join(args.metric_dir, f"{args.dataset_name}-{args.model_name}-CAD-all-metrics.json")
+            if args.use_contrastive_decoding:
+                file_out_path = os.path.join(args.metric_dir, f"{args.dataset_name}-{args.model_name}-contrastive-all-metrics.json")
             elif args.use_instruction_prompt:
                 file_out_path = os.path.join(args.metric_dir, f"{args.dataset_name}-{args.model_name}-{args.instruction_prompt_type}-all-metrics.json")
             else:

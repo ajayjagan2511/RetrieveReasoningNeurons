@@ -32,14 +32,25 @@ def enhance_neurons(args, model):
     #     with open(cn_op_file, 'w') as fw:
     #         json.dump(cns, fw, indent=4)
 
-    most_common_cn = cn_counter.most_common(args.enhance_cn_num)
+    # Determine number of neurons to select
+    if args.percentage:
+        # Use percentage of total available neurons
+        total_neurons = len(cn_counter)
+        num_neurons_to_select = max(1, int(total_neurons * args.enhance_cn_num / 100.0))
+        print(f'Using percentage mode: {args.enhance_cn_num}% of {total_neurons} total neurons = {num_neurons_to_select} neurons')
+    else:
+        # Use absolute number
+        num_neurons_to_select = args.enhance_cn_num
+        print(f'Using absolute mode: {num_neurons_to_select} neurons')
+    
+    most_common_cn = cn_counter.most_common(num_neurons_to_select)
     print(most_common_cn)
     cns = [pos_str2list(cn_str[0]) for cn_str in most_common_cn]
     print(f'The number of changed neurons: {len(cns)}')
 
     if args.do_random_cn:
         cns = []
-        for i in range(args.enhance_cn_num):
+        for i in range(num_neurons_to_select):
             layer = random.randint(0, model.config.num_hidden_layers-1)
             pos = random.randint(0, model.config.intermediate_size-1)
             cns.append([layer, pos])

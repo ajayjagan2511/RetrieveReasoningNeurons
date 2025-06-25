@@ -33,22 +33,9 @@ echo "Job started at $(date)"
 echo "Running on ${COMPUTE_NODE}.grace2.hprc.tamu.edu"
 nvidia-smi
 
-# Use first argument as gpu_id, or default to 0 if not provided
-gpu_id=${1:-0}
-
-model_path=meta-llama/Llama-2-7b-chat-hf
-model_name=llama-2-7b-chat
-
-# Grid search for model with enhanced neurons
-echo "$model_path $model_name"
-
 # Define array of enhancement configurations
 declare -a enhance_metrics=(
-    "40 6"
-    "60 6"
-    "80 6"
-    "100 6"
-    "200 6"
+    "1 0"
 )
 
 for enhance_val in "${enhance_metrics[@]}"; do
@@ -68,5 +55,5 @@ for enhance_val in "${enhance_metrics[@]}"; do
         --enhance_strength ${enhance_strength} \
         --max_new_tokens 256 \
         --batch_size 20 \
-        --no_of_samples 750
+        --no_of_samples 20
 done

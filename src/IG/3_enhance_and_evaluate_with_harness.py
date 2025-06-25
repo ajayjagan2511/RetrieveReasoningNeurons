@@ -83,7 +83,11 @@ def main():
     parser.add_argument("--enhance_cn_num",
                         default=20,
                         type=int,
-                        help="The number of context-aware neurons to be erased")
+                        help="The number of context-aware neurons to be erased (or percentage if --percentage flag is set)")
+    parser.add_argument("--percentage",
+                        default=False,
+                        action='store_true',
+                        help="Set this flag to treat enhance_cn_num as percentage of total available neurons instead of absolute number")
     parser.add_argument("--enhance_strength",
                         type=float,
                         required=True,

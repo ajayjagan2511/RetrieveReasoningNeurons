@@ -1,0 +1,119 @@
+import os
+import json
+import re
+import argparse
+from typing import List, Dict, Any
+
+def extract_data_from_directory(input_dir: str) -> List[Dict[str, Any]]:
+    """
+    Walks through a directory, finds JSON files matching a specific folder structure,
+    and extracts relevant data from them.
+
+    The expected directory structure is:
+    .../gsm8k-llama-2-7b-chat-x-y/any_folder_name/any_file_name.json
+    where 'x' is the percentage of neurons and 'y' is the enhancement rate.
+
+    Args:
+        input_dir: The path to the root directory to search within.
+
+    Returns:
+        A list of dictionaries, where each dictionary contains the
+        percentage of neurons, the enhancement rate, and the
+        'exact_match,flexible-extract' value.
+    """
+    results = []
+    # Regex to capture the percentage of neurons (x) and enhancement rate (y)
+    # from the directory name.
+    dir_pattern = re.compile(r'gsm8k-llama-2-7b-chat-([\d\.]+)-([\d\.]+)')
+
+    # os.walk efficiently traverses the directory tree.
+    for root, dirs, files in os.walk(input_dir):
+        # We check the immediate subdirectories of the input directory
+        # for the matching pattern.
+        dir_match = dir_pattern.search(os.path.basename(root))
+
+        if dir_match:
+            try:
+                percentage_of_neurons = float(dir_match.group(1))
+                enhancement_rate = float(dir_match.group(2))
+
+                # Search for JSON files in this directory and all subdirectories
+                for sub_root, sub_dirs, sub_files in os.walk(root):
+                    for filename in sub_files:
+                        # Process only .json files, ignoring the .jsonl files.
+                        if filename.endswith('.json') and not filename.endswith('.jsonl'):
+                            file_path = os.path.join(sub_root, filename)
+
+                            try:
+                                with open(file_path, 'r', encoding='utf-8') as json_file:
+                                    data = json.load(json_file)
+                                    # Navigate the nested dictionary to get the required value.
+                                    exact_match_value = data['results']['gsm8k']['exact_match,flexible-extract']
+                                    results.append({
+                                        'percentage_of_neurons': percentage_of_neurons,
+                                        'enhancement_rate': enhancement_rate,
+                                        'exact_match_flexible-extract': exact_match_value
+                                    })
+                            except (KeyError, TypeError) as e:
+                                print(f"Warning: Could not find expected key in '{file_path}'. Skipping. Error: {e}")
+                            except json.JSONDecodeError:
+                                print(f"Warning: Invalid JSON in file '{file_path}'. Skipping.")
+            except (ValueError, IndexError):
+                print(f"Warning: Could not parse numbers from directory name '{os.path.basename(root)}'.")
+
+    return results
+
+def main():
+    """
+    The main function that sets up command-line argument parsing,
+    calls the extraction logic, and saves the results to a file.
+    """
+    parser = argparse.ArgumentParser(
+        description="Extract accuracy values from experiment directories and save to a file."
+    )
+    parser.add_argument(
+        '--input_dir',
+        type=str,
+        help='The input directory containing the folders with experiment results.'
+    )
+    parser.add_argument(
+        '--out_dir',
+        type=str,
+        help='The output directory where the results file will be saved.'
+    )
+
+    args = parser.parse_args()
+
+    try:
+        # Ensure the output directory exists; create it if it does not.
+        os.makedirs(args.out_dir, exist_ok=True)
+
+        extracted_data = extract_data_from_directory(args.input_dir)
+
+        if not extracted_data:
+            print("No data was extracted. Please check the input directory and the folder structure.")
+            return
+
+        # Define the output file path.
+        output_file_path = os.path.join(args.out_dir, 'accuracy_values.txt')
+
+        # Write the extracted data to the output file.
+        with open(output_file_path, 'w') as f:
+            for item in extracted_data:
+                f.write(f"Percentage of Neurons: {item['percentage_of_neurons']}, "
+                        f"Enhancement Rate: {item['enhancement_rate']}, "
+                        f"Accuracy: {item['exact_match_flexible-extract']}\n")
+
+        print(f"\nResults successfully saved to {output_file_path}")
+
+    except OSError as e:
+        print(f"Error: An OS-level error occurred. Please check permissions and paths. Details: {e}")
+    except Exception as e:
+        print(f"An unexpected error occurred: {e}")
+
+
+if __name__ == '__main__':
+    # This block allows the script to be run from the command line.
+    # To use it, save the code as a Python file (e.g., process_results.py) and run:
+    # python process_results.py /path/to/your/input_directory /path/to/your/output_directory
+    main()
