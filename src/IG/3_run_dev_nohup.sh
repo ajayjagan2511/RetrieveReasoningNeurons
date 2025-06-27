@@ -71,7 +71,7 @@ for enhance_val in "${enhance_metrics[@]}"; do
         --enhance_strength ${enhance_strength} \
         --max_new_tokens 256 \
         --use_contrastive_decoding \
-        --batch_size 100 \
+        --batch_size 200 \
         --use_cache \
         --use_mixed_precision
 

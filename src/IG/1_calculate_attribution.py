@@ -31,7 +31,7 @@ def scaled_input(minimum_activations, maximum_activations, batch_size, num_batch
     return res, step[0] # why [0]? - to make it 1D
 
 
-def convert_to_triplet_ig(ig_list):
+def convert_to_triplet_ig(ig_list, layer_start_idx=0):
     ig_triplet = []
     ig = np.array(ig_list) # (layer_num, ffn_size)
     max_ig = ig.max()  # maximum attribution score
@@ -39,13 +39,16 @@ def convert_to_triplet_ig(ig_list):
         for j in range(ig.shape[1]):
             #thresholding
             if ig[i][j] >= max_ig * 0.1:
-                ig_triplet.append([i, j, ig[i][j]])
+                # Use actual layer index (layer_start_idx + i) instead of assuming i
+                actual_layer_idx = layer_start_idx + i
+                ig_triplet.append([actual_layer_idx, j, ig[i][j]])
     return ig_triplet
 
 
-def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_obj, args, model, tokenizer, device):
-    if "gemma" in args.model_name:
-        tokens = tokenizer.tokenize(f" {answer_obj}")   # Gemma needs leading space
+def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_obj, args, model, tokenizer, device, arch_info):
+    # Handle tokenization based on model type
+    if arch_info["tokenizer_needs_space"]:
+        tokens = tokenizer.tokenize(f" {answer_obj}")   # Some models need leading space
     else:
         tokens = tokenizer.tokenize(answer_obj)
     gold_label_ids = tokenizer.convert_tokens_to_ids(tokens)
@@ -69,9 +72,12 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
     }
 
     # one layer at a time
-    num_layers = model.model.config.num_hidden_layers
-    for tgt_layer in range(num_layers - 16, num_layers):
-    # for tgt_layer in range(model.model.config.num_hidden_layers):
+    num_layers = get_num_hidden_layers(model, arch_info)
+    # OPTIMIZATION: Analyze fewer layers for speed (you can adjust this range)
+    layer_start = max(0, num_layers - args.num_layers_analyze)
+    layer_end = num_layers
+    
+    for tgt_layer in range(layer_start, layer_end):
         wo_ffn_activations_dict = dict()
         def wo_forward_hook_fn(module, inp, outp):
             wo_ffn_activations_dict['input'] = inp[0]  # inp type is Tuple
@@ -84,13 +90,14 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
         # within each layer, the first part is the attention, and the second part is the feed forward network(MLP).
         # down projection is the final linear layer in the MLP.
         # hook enables us to add a custom function to the forward pass of a layer. - w/wo_forward_hook_fn
-        wo_hook = model.model.layers[tgt_layer].mlp.down_proj.register_forward_hook(wo_forward_hook_fn)
+        mlp_layer = get_mlp_layer(model, arch_info, tgt_layer)
+        wo_hook = mlp_layer.register_forward_hook(wo_forward_hook_fn)
         # Inference mode 
         with torch.no_grad():
             wo_outputs = model(input_ids=wo_input_ids, attention_mask=wo_attention_mask)
         # get the activations
         wo_ffn_activations = wo_ffn_activations_dict['input']
-        w_hook = model.model.layers[tgt_layer].mlp.down_proj.register_forward_hook(w_forward_hook_fn)
+        w_hook = mlp_layer.register_forward_hook(w_forward_hook_fn)
         with torch.no_grad():
             w_outputs = model(input_ids=w_input_ids, attention_mask=w_attention_mask)
         w_ffn_activations = w_ffn_activations_dict['input']
@@ -137,7 +144,7 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
                     inp0[:, pos_idx, :] = batch_activations
                     return (inp0,)
 
-                change_hook = model.model.layers[tgt_layer].mlp.down_proj.register_forward_pre_hook(i_forward_hook_change_fn)
+                change_hook = get_mlp_layer(model, arch_info, tgt_layer).register_forward_pre_hook(i_forward_hook_change_fn)
                 # output cacluatte for each of batch_size_per_inference pertubations (since repeat was used)
                 # args.batch_size_per_inference - this arg is used so that for large no of steps between w and w0, we dont go OOM (mini-batch)
                 # we can question that output is calculated per batch (for all steps) and not per neuron, but it doesnt matter as taking gradient will isolate the neuron 
@@ -176,6 +183,102 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
 
 
     return res_dict
+
+
+def get_model_architecture_info(model, model_name, mlp_proj_type="down_proj"):
+    """
+    Get model-specific architecture information for different model types.
+    Returns a dictionary with architecture-specific paths and configurations.
+    """
+    model_name_lower = model_name.lower()
+    
+    # Default architecture info (works for most models including Llama, Qwen)
+    arch_info = {
+        "layers_path": "model.layers",
+        "mlp_path": f"mlp.{mlp_proj_type}",
+        "num_layers_attr": "num_hidden_layers",
+        "tokenizer_needs_space": False,
+        "model_type": "unknown"
+    }
+    
+    # Override specific values for known models
+    if "qwen" in model_name_lower:
+        arch_info["model_type"] = "qwen"
+    elif "llama" in model_name_lower:
+        arch_info["model_type"] = "llama"
+    elif "gemma" in model_name_lower:
+        arch_info["model_type"] = "gemma"
+        arch_info["tokenizer_needs_space"] = True  # Only Gemma needs space
+    else:
+        logger.warning(f"Unknown model type {model_name}, using default architecture")
+    
+    return arch_info
+
+
+def get_model_layers(model, arch_info):
+    """Get the layers object based on architecture info."""
+    layers_path = arch_info["layers_path"]
+    if layers_path == "model.layers":
+        return model.model.layers
+    else:
+        # For future model architectures with different paths
+        parts = layers_path.split(".")
+        obj = model
+        for part in parts:
+            obj = getattr(obj, part)
+        return obj
+
+
+def get_mlp_layer(model, arch_info, layer_idx):
+    """Get the MLP projection layer for a specific layer index."""
+    layers = get_model_layers(model, arch_info)
+    mlp_path = arch_info["mlp_path"]
+    
+    # Handle common MLP paths
+    if mlp_path in ["mlp.down_proj", "mlp.up_proj", "mlp.gate_proj"]:
+        layer_obj = layers[layer_idx]
+        proj_name = mlp_path.split(".")[-1]  # Extract "down_proj", "up_proj", etc.
+        return getattr(layer_obj.mlp, proj_name)
+    else:
+        # For future model architectures with different MLP paths
+        parts = mlp_path.split(".")
+        obj = layers[layer_idx]
+        for part in parts:
+            obj = getattr(obj, part)
+        return obj
+
+
+def get_num_hidden_layers(model, arch_info):
+    """Get the number of hidden layers based on architecture info."""
+    num_layers_attr = arch_info["num_layers_attr"]
+    return getattr(model.config if hasattr(model, 'config') else model.model.config, num_layers_attr)
+
+
+def get_generation_config(model_name, max_new_tokens):
+    """
+    Get model-specific generation configuration.
+    """
+    model_name_lower = model_name.lower()
+    
+    base_config = {
+        "max_new_tokens": max_new_tokens,
+        "do_sample": False,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "use_cache": True,
+        "early_stopping": True
+    }
+    
+    if "qwen" in model_name_lower:
+        # Qwen-specific generation settings
+        return {
+            **base_config,
+            "repetition_penalty": 1.05,  # Qwen often benefits from repetition penalty
+        }
+    else:
+        # Default settings
+        return base_config
+
 
 
 def main():
@@ -238,8 +341,11 @@ def main():
     parser.add_argument("--batch_size_per_inference",
                         default=2,
                         type=int,
-                        choices=[1,2,4,5,10,20],
-                        help="The batch size for each inference, you can choose an appropriate value from 1, 2, 4, 5, 10, 20 according to the model size and CUDA mamory.")
+                        help="The batch size for each inference.")
+    parser.add_argument("--num_layers_analyze", 
+                        default=8,
+                        type=int,
+                        help="Number of last layers to analyze.")
     parser.add_argument("--combine_method",             # <-- keep internal name
                         default="avg",
                         choices=["sum", "avg"],
@@ -248,6 +354,11 @@ def main():
                     default=64,
                     type=int,
                     help="Maximum tokens to generate for the CoT answer.")
+    parser.add_argument("--mlp_proj_type",
+                    default="down_proj",
+                    type=str,
+                    choices=["down_proj", "up_proj", "gate_proj"],
+                    help="Which MLP projection layer to analyze (down_proj|up_proj|gate_proj).")
 
 
     args = parser.parse_args()
@@ -272,7 +383,7 @@ def main():
     if n_gpu > 0:
         torch.cuda.manual_seed_all(args.seed)
 
-    output_prefix = f"{args.dataset_name}-{args.model_name}-context"
+    output_prefix = f"{args.dataset_name}-{args.model_name}-{args.mlp_proj_type}-context"
     os.makedirs(args.output_dir, exist_ok=True)
     json.dump(args.__dict__, open(os.path.join(args.output_dir, output_prefix + '.args.json'), 'w'), sort_keys=True, indent=2)
 
@@ -284,18 +395,26 @@ def main():
             data.append(line)
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_path)
+    # Setup pad token if not present (same for all models)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
     print("***** CUDA.empty_cache() *****")
     torch.cuda.empty_cache()
     model = AutoModelForCausalLM.from_pretrained(args.model_path, use_cache=True, low_cpu_mem_usage=True, device_map=device, torch_dtype=torch.float16)
     
-    # tokenizer.add_special_tokens({'pad_token': '[PAD]'})
-    # model.resize_token_embeddings(len(tokenizer))
-    
-    # # data parallel
-    # if n_gpu > 1:
-    #     model = torch.nn.DataParallel(model)
 
     model.eval()
+    
+    # Log model architecture information
+    arch_info = get_model_architecture_info(model, args.model_name, args.mlp_proj_type)
+    num_layers = get_num_hidden_layers(model, arch_info)
+    layer_start = max(0, num_layers - args.num_layers_analyze)
+    layer_end = num_layers
+    
+    logger.info(f"Detected model type: {arch_info['model_type']}")
+    logger.info(f"Number of hidden layers: {num_layers}")
+    logger.info(f"Using layers {layer_start} to {layer_end - 1} for attribution analysis ({args.num_layers_analyze} layers)")
+    logger.info(f"Analyzing MLP component: {args.mlp_proj_type}")
     
 
     tic = time.perf_counter()
@@ -308,15 +427,13 @@ def main():
             prompt_without_context = example["question"].strip()
 
             #ask the model to generate full CoT answer
+            generation_config = get_generation_config(args.model_name, args.max_new_tokens)
             with torch.no_grad():                          
                 inputs = tokenizer(prompt_with_context,
                                     return_tensors="pt").to(device)
                 gen_ids = model.generate(
                     **inputs,
-                    max_new_tokens=args.max_new_tokens,
-                    do_sample=True,
-                    temperature=0.7,
-                    top_p=0.9,
+                    **generation_config,
                     pad_token_id=tokenizer.eos_token_id
                 )
             target_ids = gen_ids[0, inputs["input_ids"].size(1):]
@@ -331,9 +448,9 @@ def main():
             prompt_with_context_full   = prompt_with_context + " " + answer_obj
             prompt_without_context_full = prompt_without_context + " " + answer_obj
 
-            res_dict = get_context_attr(idx, prompt_without_context_full, prompt_with_context_full, answer_obj, args, model, tokenizer, device)
-            #(layer_inex(relative),neuron_index, activation_value)
-            res_dict["all_attr_gold"] = convert_to_triplet_ig(res_dict["all_attr_gold"])
+            res_dict = get_context_attr(idx, prompt_without_context_full, prompt_with_context_full, answer_obj, args, model, tokenizer, device, arch_info)
+            # Convert to triplet format with correct layer indices
+            res_dict["all_attr_gold"] = convert_to_triplet_ig(res_dict["all_attr_gold"], layer_start)
             
             fw.write(res_dict)
             count += 1

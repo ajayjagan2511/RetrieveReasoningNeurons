@@ -35,14 +35,15 @@ nvidia-smi
 
 
 python src/IG/1_calculate_attribution.py \
-    --model_path meta-llama/Llama-2-7b-chat-hf \
-    --data_path data/AddSub/AddSub_with_cot_4.jsonl \
-    --model_name llama-2-7b-chat \
+    --model_path Qwen/Qwen2.5-14B-Instruct \
+    --data_path data/AddSub/AddSub_with_cot_1.jsonl \
+    --model_name qwen-2.5-14b-instruct \
     --dataset_name AddSub \
-    --output_dir results/attribution/IG/AddSub_4 \
+    --output_dir results/attribution/IG/AddSub_1 \
     --gpu_id 0 \
     --max_seq_length 128 \
     --batch_size 10 \
     --combine_method "avg" \
     --max_new_tokens 128 \
-    --batch_size_per_inference 2
+    --batch_size_per_inference 10 \
+    --mlp_proj_type "down_proj"

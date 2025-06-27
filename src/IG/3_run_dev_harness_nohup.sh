@@ -46,15 +46,96 @@ nvidia-smi
 # Use first argument as gpu_id, or default to 0 if not provided
 gpu_id=0
 
-model_path=meta-llama/Llama-2-7b-chat-hf
-model_name=llama-2-7b-chat
+model_path=Qwen/Qwen2.5-14B-Instruct
+model_name=qwen-2.5-14b-instruct
 
 # Grid search for model with enhanced neurons
 echo "$model_path $model_name"
 
 # Define array of enhancement configurations
 declare -a enhance_metrics=(
-    "1 1.0"
+    "1 0"
+    "1 1"
+    "2 1.5"
+    "2 2"
+    "2 2.5"
+    "2 3"
+    "2 3.5"
+    "2 4"
+    "2 4.5"
+    "2 5"
+    "4 1.5"
+    "4 2"
+    "4 2.5"
+    "4 3"
+    "4 3.5"
+    "4 4"
+    "4 4.5"
+    "4 5"
+    "6 1.5"
+    "6 2"
+    "6 2.5"
+    "6 3"
+    "6 3.5"
+    "6 4"
+    "6 4.5"
+    "6 5"
+    "8 1.5"
+    "8 2"
+    "8 2.5"
+    "8 3"
+    "8 3.5"
+    "8 4"
+    "8 4.5"
+    "8 5"
+    "10 1.5"
+    "10 2"
+    "10 2.5"
+    "10 3"
+    "10 3.5"
+    "10 4"
+    "10 4.5"
+    "10 5"
+    "12 1.5"
+    "12 2"
+    "12 2.5"
+    "12 3"
+    "12 3.5"
+    "12 4"
+    "12 4.5"
+    "12 5"
+    "14 1.5"
+    "14 2"
+    "14 2.5"
+    "14 3"
+    "14 3.5"
+    "14 4"
+    "14 4.5"
+    "14 5"
+    "16 1.5"
+    "16 2"
+    "16 2.5"
+    "16 3"
+    "16 3.5"
+    "16 4"
+    "16 4.5"
+    "16 5"
+    "18 1.5"
+    "18 2"
+    "18 2.5"
+    "18 3"
+    "18 3.5"
+    "18 4"
+    "18 4.5"
+    "18 5"
+    "20 1.5"
+    "20 2"
+    "20 2.5"
+    "20 3"
+    "20 3.5"
+    "20 4"
+    "20 4.5"
+    "20 5"
 )
 
 for enhance_val in "${enhance_metrics[@]}"; do
@@ -64,9 +145,9 @@ for enhance_val in "${enhance_metrics[@]}"; do
     echo "Evaluating enhanced $model_name with gsm8k, where enhance_cn_num=${enhance_cn_num}, enhance_strength=${enhance_strength}"
     python src/IG/3_enhance_and_evaluate_with_harness.py \
         --model_path $model_path \
-        --cn_dir results/cn/IG/AddSub_combined_all \
-        --output_dir eval_results/dev_results/IG/gsm8k_harness_nohup/outputs \
-        --metric_dir eval_results/dev_results/IG/gsm8k_harness_nohup/metrics \
+        --cn_dir results/cn/IG/gsm8k \
+        --output_dir eval_results/dev_results/IG/gsm8k_harness_nohup_qwen/outputs \
+        --metric_dir eval_results/dev_results/IG/gsm8k_harness_nohup_qwen/metrics \
         --model_name $model_name \
         --gpu_id $gpu_id \
         --max_seq_length 500 \

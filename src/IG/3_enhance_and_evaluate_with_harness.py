@@ -31,6 +31,112 @@ logger = logging.getLogger(__name__)
 
 
 
+
+def get_model_architecture_info(model, model_name, mlp_proj_type="down_proj"):
+    """
+    Get model-specific architecture information for different model types.
+    Returns a dictionary with architecture-specific paths and configurations.
+    """
+    model_name_lower = model_name.lower()
+    
+    # Default architecture info (works for most models including Llama, Qwen)
+    arch_info = {
+        "layers_path": "model.layers",
+        "mlp_path": f"mlp.{mlp_proj_type}",
+        "num_layers_attr": "num_hidden_layers",
+        "tokenizer_needs_space": False,
+        "model_type": "unknown",
+        "mlp_proj_type": mlp_proj_type
+    }
+    
+    # Override specific values for known models
+    if "qwen" in model_name_lower:
+        arch_info["model_type"] = "qwen"
+    elif "llama" in model_name_lower:
+        arch_info["model_type"] = "llama"
+    elif "gemma" in model_name_lower:
+        arch_info["model_type"] = "gemma"
+        arch_info["tokenizer_needs_space"] = True  # Only Gemma needs space
+    else:
+        logger.warning(f"Unknown model type {model_name}, using default architecture")
+    
+    return arch_info
+
+
+def get_generation_config(model_name, max_new_tokens):
+    """
+    Get model-specific generation configuration for lm-evaluation-harness.
+    """
+    model_name_lower = model_name.lower()
+    
+    base_config = {
+        "max_new_tokens": max_new_tokens,
+        "temperature": 0.0,  # Deterministic for evaluation
+        "top_p": 1.0,
+        "do_sample": False
+    }
+    
+    if "qwen" in model_name_lower:
+        # Qwen-specific generation settings
+        return {
+            **base_config,
+            "repetition_penalty": 1.05,  # Qwen often benefits from repetition penalty
+        }
+    else:
+        # Default settings
+        return base_config
+
+
+def setup_tokenizer_for_model(tokenizer, model_name):
+    """
+    Setup tokenizer with model-specific configurations.
+    """
+    model_name_lower = model_name.lower()
+    
+    # Setup pad token if not present (same for all models)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    
+    return tokenizer
+
+
+def get_harness_model_args(model_path, arch_info, args):
+    """
+    Get model arguments optimized for lm-evaluation-harness based on model architecture.
+    """
+    base_args = {
+        "trust_remote_code": "True",
+        "load_in_8bit": "True" if torch.cuda.is_available() else "False",
+        "low_cpu_mem_usage": "True",
+        "use_fast_tokenizer": "True"
+    }
+    
+    model_type = arch_info.get("model_type", "unknown")
+    
+    if model_type == "qwen":
+        # Qwen-specific optimizations
+        base_args.update({
+            "torch_dtype": "float16",
+            "attn_implementation": "flash_attention_2" if hasattr(args, 'use_flash_attention') else "eager"
+        })
+    elif model_type == "llama":
+        # Llama-specific optimizations
+        base_args.update({
+            "torch_dtype": "float16"
+        })
+    elif model_type == "gemma":
+        # Gemma-specific optimizations
+        base_args.update({
+            "torch_dtype": "float16"
+        })
+    
+    # Create the model_args string for lm_eval command
+    args_list = [f"pretrained={model_path}"]
+    args_list.extend([f"{k}={v}" for k, v in base_args.items()])
+    
+    return ",".join(args_list)
+
+
 @torch.no_grad()
 def main():
     parser = argparse.ArgumentParser()
@@ -114,6 +220,11 @@ def main():
                         default=20,
                         type=int,
                         help="Batch size for evaluation")
+    parser.add_argument("--mlp_proj_type",
+                        default="down_proj",
+                        type=str,
+                        choices=["down_proj", "up_proj", "gate_proj"],
+                        help="Which MLP projection layer to analyze (down_proj|up_proj|gate_proj).")
 
     args = parser.parse_args()
 
@@ -156,6 +267,9 @@ def main():
         use_fast=True,  # Use fast tokenizer for better performance
     )
     
+    # Setup tokenizer with model-specific configurations
+    tokenizer = setup_tokenizer_for_model(tokenizer, args.model_name)
+    
     # Optimize model loading with torch.cuda.amp for mixed precision
     with torch.cuda.amp.autocast():
         model = AutoModelForCausalLM.from_pretrained(
@@ -165,6 +279,13 @@ def main():
             torch_dtype=torch.float16,  # Use fp16 for faster computation
             device_map=device,
         )
+    
+    # Get model architecture information
+    arch_info = get_model_architecture_info(model, args.model_name, args.mlp_proj_type)
+    logger.info(f"Detected model type: {arch_info['model_type']}")
+    logger.info(f"Architecture info: {arch_info}")
+    logger.info(f"Tokenizer needs space prefix: {arch_info['tokenizer_needs_space']}")
+    logger.info(f"Analyzing MLP component: {args.mlp_proj_type}")
     
     # Set model to evaluation mode immediately to free memory
     model.eval()
@@ -242,11 +363,13 @@ def main():
         env["TOKENIZERS_PARALLELISM"] = "true"  # Enable parallel tokenization
         env["TF_CPP_MIN_LOG_LEVEL"] = "2"      # Reduce TensorFlow logging noise
         
-        # 3. Construct the command-line arguments for the harness with optimized settings
+        # 3. Construct the command-line arguments for the harness with architecture-aware settings
+        model_args_str = get_harness_model_args(temp_model_dir, arch_info, args)
+        
         command = [
             "lm_eval",
             "--model", "hf",
-            "--model_args", f"pretrained={temp_model_dir},trust_remote_code=True,load_in_8bit=True,low_cpu_mem_usage=True,use_fast_tokenizer=True",
+            "--model_args", model_args_str,
             "--tasks", "gsm8k",
             "--num_fewshot", "1",
             "--limit", str(args.no_of_samples),

@@ -27,6 +27,96 @@ logging.basicConfig(format='%(asctime)s - %(levelname)s - %(name)s -   %(message
 logger = logging.getLogger(__name__)
 
 
+def validate_model_support(model_name):
+    """
+    Validate that the model is supported by the modular architecture.
+    """
+    supported_models = ["qwen", "llama", "gemma"]
+    model_name_lower = model_name.lower()
+    
+    supported = any(model_type in model_name_lower for model_type in supported_models)
+    
+    if not supported:
+        logger.warning(f"Model '{model_name}' may not be fully supported. "
+                      f"Supported models include: {', '.join(supported_models)}")
+        logger.warning("The script will attempt to run with default settings but may encounter issues.")
+    else:
+        detected_type = next(model_type for model_type in supported_models if model_type in model_name_lower)
+        logger.info(f"Model '{model_name}' is supported (detected type: {detected_type})")
+    
+    return supported
+
+
+def get_model_architecture_info(model, model_name, mlp_proj_type="down_proj"):
+    """
+    Get model-specific architecture information for different model types.
+    Returns a dictionary with architecture-specific paths and configurations.
+    """
+    model_name_lower = model_name.lower()
+    
+    # Default architecture info (works for most models including Llama, Qwen)
+    arch_info = {
+        "layers_path": "model.layers",
+        "mlp_path": f"mlp.{mlp_proj_type}",
+        "num_layers_attr": "num_hidden_layers",
+        "tokenizer_needs_space": False,
+        "model_type": "unknown",
+        "mlp_proj_type": mlp_proj_type
+    }
+    
+    # Override specific values for known models
+    if "qwen" in model_name_lower:
+        arch_info["model_type"] = "qwen"
+    elif "llama" in model_name_lower:
+        arch_info["model_type"] = "llama"
+    elif "gemma" in model_name_lower:
+        arch_info["model_type"] = "gemma"
+        arch_info["tokenizer_needs_space"] = True  # Only Gemma needs space
+    else:
+        logger.warning(f"Unknown model type {model_name}, using default architecture")
+    
+    return arch_info
+
+
+def get_generation_config(model_name, max_new_tokens):
+    """
+    Get model-specific generation configuration.
+    """
+    model_name_lower = model_name.lower()
+    
+    base_config = {
+        "max_new_tokens": max_new_tokens,
+        "do_sample": True,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "use_cache": True,
+        "early_stopping": True
+    }
+    
+    if "qwen" in model_name_lower:
+        # Qwen-specific generation settings
+        return {
+            **base_config,
+            "repetition_penalty": 1.05,  # Qwen often benefits from repetition penalty
+        }
+    else:
+        # Default settings
+        return base_config
+
+
+def setup_tokenizer_for_model(tokenizer, model_name):
+    """
+    Setup tokenizer with model-specific configurations.
+    """
+    model_name_lower = model_name.lower()
+    
+    # Setup pad token if not present (same for all models)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    
+    return tokenizer
+
+
 def get_prompts(example, args):
     """Obtain prompts of an example"""
     question_with_cot   = example["question_with_cot"].strip()
@@ -41,12 +131,18 @@ def get_prompts(example, args):
     return prompts_info
 
 
-def get_information(prompt, example, args, tokenizer):
+def get_information(prompt, example, args, tokenizer, arch_info=None):
     """Obtain information of an example"""
     question_with_cot   = example["question_with_cot"].strip()
     question_without_cot = example["question"].strip()
     final_answer = example["final_answer"].strip()
-    tokens = tokenizer.tokenize(prompt)
+    
+    # Handle tokenization based on model type
+    if arch_info and arch_info.get("tokenizer_needs_space", False):
+        tokens = tokenizer.tokenize(f" {prompt}")  # Some models need leading space
+    else:
+        tokens = tokenizer.tokenize(prompt)
+    
     # All templates are simple, almost no one will exceed the length limit.
     if len(tokens) > args.max_seq_length - 2:
         return None
@@ -57,7 +153,7 @@ def get_information(prompt, example, args, tokenizer):
     return tokens_info
 
 
-def completion_task_generation(model, tokenizer, args, prompt_with_context, prompt_without_context, device):
+def completion_task_generation(model, tokenizer, args, prompt_with_context, prompt_without_context, device, arch_info):
 
     # Set padding token if not already set
     if tokenizer.pad_token is None:
@@ -86,14 +182,14 @@ def completion_task_generation(model, tokenizer, args, prompt_with_context, prom
         input_ids_batch = tokenized_inputs["input_ids"].to(device)
         attention_mask_batch = tokenized_inputs["attention_mask"].to(device)
         
+        # Get model-specific generation config
+        generation_config = get_generation_config(args.model_name, args.max_new_tokens)
+        
         with torch.no_grad():
             generate_ids = model.generate(
                 input_ids=input_ids_batch,
                 attention_mask=attention_mask_batch,
-                do_sample=True,
-                temperature=0.7,
-                top_p=0.9,
-                max_new_tokens=args.max_new_tokens,
+                **generation_config,
                 pad_token_id=tokenizer.eos_token_id
             )
         
@@ -165,30 +261,49 @@ def completion_task_generation(model, tokenizer, args, prompt_with_context, prom
                     alpha = args.contrastive_alpha
                     contrastive_log_probs = log_probs_with_ctx + alpha * (log_probs_with_ctx - log_probs_without_ctx)
                     
-                    # CRITICAL FIX: Filter out special tokens that should not be generated
                     # The root cause was <s> token being selected, causing orthogonal first words
-                    for i in range(batch_size):
-                        if not finished_sequences[i]:
-                            # Mask out special tokens that should never be generated
-                            special_tokens_to_mask = [
-                                tokenizer.bos_token_id,  # <s> - beginning of sequence  
-                                tokenizer.pad_token_id,  # <pad> - padding token
-                            ]
+                    # for i in range(batch_size):
+                    #     if not finished_sequences[i]:
+                    #         # Mask out special tokens that should never be generated
+                    #         special_tokens_to_mask = [
+                    #             tokenizer.bos_token_id,  # <s> - beginning of sequence  
+                    #             tokenizer.pad_token_id,  # <pad> - padding token
+                    #         ]
                             
-                            for token_id in special_tokens_to_mask:
-                                if token_id is not None:
-                                    contrastive_log_probs[i, token_id] = float('-inf')  # Make impossible to select
+                    #         for token_id in special_tokens_to_mask:
+                    #             if token_id is not None:
+                    #                 contrastive_log_probs[i, token_id] = float('-inf')  # Make impossible to select
                     
-                    # Simple repetition penalty: slightly reduce probability of recently used tokens
-                    for i in range(batch_size):
-                        if not finished_sequences[i] and len(all_generated_token_ids[i]) > 0:
-                            # Only penalize if the same token appears in last 2 positions
-                            recent_tokens = all_generated_token_ids[i][-2:]
-                            for token_id in recent_tokens:
-                                contrastive_log_probs[i, token_id] -= 5 
+                    # # Simple repetition penalty: slightly reduce probability of recently used tokens
+                    # for i in range(batch_size):
+                    #     if not finished_sequences[i] and len(all_generated_token_ids[i]) > 0:
+                    #         # Only penalize if the same token appears in last 2 positions
+                    #         recent_tokens = all_generated_token_ids[i][-2:]
+                    #         for token_id in recent_tokens:
+                    #             contrastive_log_probs[i, token_id] -= 5 
                     
                     # Use argmax for deterministic generation (better for reasoning)
-                    next_token_ids = torch.argmax(contrastive_log_probs, dim=-1)
+                    # print(log_probs_with_ctx.shape, log_probs_without_ctx.shape, log_probs_with_ctx.min(), log_probs_without_ctx.min())
+                    adjusted_probs = F.softmax(contrastive_log_probs, dim=-1)
+
+                    top_p = 0.85  # Lower value for better math reasoning (less diversity)
+                    if top_p < 1.0:
+                        sorted_probs, sorted_indices = torch.sort(adjusted_probs, descending=True)
+                        cumulative_probs = torch.cumsum(sorted_probs, dim=-1)
+                        sorted_indices_to_remove = cumulative_probs > top_p
+                        sorted_indices_to_remove[..., 1:] = sorted_indices_to_remove[..., :-1].clone()
+                        sorted_indices_to_remove[..., 0] = 0
+                        # Fix: Handle batch dimension properly
+                        for i in range(batch_size):
+                            indices_to_remove = sorted_indices[i][sorted_indices_to_remove[i]]
+                            adjusted_probs[i, indices_to_remove] = 0.0
+                        adjusted_probs = adjusted_probs / adjusted_probs.sum(dim=-1, keepdim=True)
+                    
+                    # Fix: Sample for each batch element
+                    next_token_ids = torch.multinomial(adjusted_probs, num_samples=1).squeeze(-1)
+                    
+                    
+                    # next_token_ids = torch.argmax(contrastive_log_probs, dim=-1)
                     
                     # Update sequences and check for completion
                     next_tokens_list = []
@@ -206,7 +321,10 @@ def completion_task_generation(model, tokenizer, args, prompt_with_context, prom
                 
                 # Update input sequences for next step
                 next_tokens_tensor = torch.stack(next_tokens_list).unsqueeze(1)  # [batch_size, 1]
-                
+                # print(next_tokens_tensor.shape, input_ids_with_ctx.shape, input_ids_without_ctx.shape)
+                if(args.batch_size == 1):
+                    next_tokens_tensor=next_tokens_tensor.squeeze(0)
+                # print(next_tokens_tensor.shape, input_ids_with_ctx.shape, input_ids_without_ctx.shape)
                 input_ids_with_ctx = torch.cat([input_ids_with_ctx, next_tokens_tensor], dim=1)
                 input_ids_without_ctx = torch.cat([input_ids_without_ctx, next_tokens_tensor], dim=1)
                 
@@ -402,8 +520,16 @@ def main():
                         default=True,
                         action='store_true',
                         help="Use mixed precision for faster inference")
+    parser.add_argument("--mlp_proj_type",
+                        default="down_proj",
+                        type=str,
+                        choices=["down_proj", "up_proj", "gate_proj"],
+                        help="Which MLP projection layer to analyze (down_proj|up_proj|gate_proj). Used by enhance_neurons function.")
 
     args = parser.parse_args()
+
+    # Validate model support
+    validate_model_support(args.model_name)
 
     # set device
     if args.no_cuda or not torch.cuda.is_available():
@@ -445,10 +571,15 @@ def main():
         torch_dtype=torch.float16 if args.use_mixed_precision else torch.float32,
     )
 
-    if "llama" in args.model_name:
-        print("删除了add_special_tokens")
-        # tokenizer.add_special_tokens({'pad_token': '[PAD]'})
-        # model.resize_token_embeddings(len(tokenizer))
+    # Setup tokenizer with model-specific configurations
+    tokenizer = setup_tokenizer_for_model(tokenizer, args.model_name)
+    
+    # Get model architecture information
+    arch_info = get_model_architecture_info(model, args.model_name, args.mlp_proj_type)
+    logger.info(f"Detected model type: {arch_info['model_type']}")
+    logger.info(f"Architecture info: {arch_info}")
+    logger.info(f"Tokenizer needs space prefix: {arch_info['tokenizer_needs_space']}")
+    logger.info(f"Analyzing MLP component: {args.mlp_proj_type}")
     
     model.eval()
 
@@ -495,7 +626,7 @@ def main():
                 prompts_info = get_prompts(example, args)
                 question, question_with_cot = prompts_info["question"], prompts_info["question_with_cot"]
                 
-                tokens_info = get_information(question_with_cot, example, args, tokenizer)
+                tokens_info = get_information(question_with_cot, example, args, tokenizer, arch_info)
                 if tokens_info == None:
                     print(f"skip example with id: {batch_start + sub_batch_start + idx}")
                     continue
@@ -518,7 +649,7 @@ def main():
                 model, tokenizer, args, 
                 batch_prompts_with_context, 
                 batch_prompts_without_context, 
-                device
+                device, arch_info
             )
             
             # Process results

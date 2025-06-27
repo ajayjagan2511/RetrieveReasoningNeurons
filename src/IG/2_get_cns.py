@@ -74,7 +74,7 @@ if __name__=="__main__":
     if not os.path.exists(args.cn_dir):
         os.makedirs(args.cn_dir)
         
-    filename = f"{args.dataset_name}-{args.model_name}-context.rlt.jsonl"
+    filename = f"{args.dataset_name}-{args.model_name}-down_proj-context.rlt.jsonl"
     cn_bag_list= analysis_context_file(filename)
 
     type = filename.split('.')[0].split('-')[-1]
