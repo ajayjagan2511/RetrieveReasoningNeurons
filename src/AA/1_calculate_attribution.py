@@ -352,8 +352,7 @@ def main():
     # Sort by average attribution value (descending)
     neuron_attributions.sort(key=lambda x: x[2], reverse=True)
     
-    # Get the top 100 neurons
-    top_neurons = neuron_attributions[:100]
+    top_neurons = neuron_attributions
     
     # Save top neurons in the specified format
     if args.cn_dir:
@@ -361,7 +360,7 @@ def main():
         cn_output_path = os.path.join(args.cn_dir, f"{args.dataset_name}-{args.model_name}-cn_bag-context.json")
         with open(cn_output_path, 'w') as f:
             json.dump(top_neurons, f, indent=2)
-        print(f"Saved top 100 neurons in {cn_output_path}")
+        print(f"Saved All neurons in {cn_output_path}")
     
     # Also save complete attribution results for reference
     avg_output_path = os.path.join(args.output_dir, output_prefix + '.avg_attributions.json')

@@ -114,21 +114,16 @@ def get_harness_model_args(model_path, arch_info, args):
     model_type = arch_info.get("model_type", "unknown")
     
     if model_type == "qwen":
-        # Qwen-specific optimizations
+        # Qwen-specific optimizations (removed torch_dtype to avoid conflicts)
         base_args.update({
-            "torch_dtype": "float16",
             "attn_implementation": "flash_attention_2" if hasattr(args, 'use_flash_attention') else "eager"
         })
     elif model_type == "llama":
-        # Llama-specific optimizations
-        base_args.update({
-            "torch_dtype": "float16"
-        })
+        # Llama-specific optimizations (removed torch_dtype to avoid conflicts)
+        pass
     elif model_type == "gemma":
-        # Gemma-specific optimizations
-        base_args.update({
-            "torch_dtype": "float16"
-        })
+        # Gemma-specific optimizations (removed torch_dtype to avoid conflicts)
+        pass
     
     # Create the model_args string for lm_eval command
     args_list = [f"pretrained={model_path}"]

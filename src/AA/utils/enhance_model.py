@@ -21,9 +21,16 @@ def enhance_neurons(args, model):
         cns = json.load(fr)
     
     cns = [[item[0], item[1]] for item in cns]
-    cns = cns[:args.enhance_cn_num]
+    
+    if args.percentage:
+        neurons_to_select = max(1, int(len(cns) * args.enhance_cn_num / 100))
+        print(f'The number of changed neurons:{neurons_to_select}/{len(cns)}')
+        cns = cns[:neurons_to_select]       
+    else:
+        cns = cns[:args.enhance_cn_num]
+        print(f'The number of changed neurons: {len(cns)}')
     print(cns)
-    print(f'The number of changed neurons: {len(cns)}')
+    
 
     if args.do_random_cn:
         cns = []

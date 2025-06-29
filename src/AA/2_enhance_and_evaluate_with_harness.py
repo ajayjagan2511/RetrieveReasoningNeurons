@@ -80,7 +80,7 @@ def main():
                         help="random seed for initialization")
     parser.add_argument("--enhance_cn_num",
                         default=20,
-                        type=int,
+                        type=float,
                         help="The number of context-aware neurons to be erased")
     parser.add_argument("--enhance_strength",
                         type=float,
@@ -109,7 +109,11 @@ def main():
     parser.add_argument("--batch_size",
                         default=20,
                         type=int,
-                        help="Batch size for evaluation")
+                        help="Batch size for evaluation"),
+    parser.add_argument("--percentage",
+                        default=False,
+                        action='store_true',
+                        help="Set this flag to treat enhance_cn_num as percentage of total available neurons instead of absolute number")
 
     args = parser.parse_args()
 

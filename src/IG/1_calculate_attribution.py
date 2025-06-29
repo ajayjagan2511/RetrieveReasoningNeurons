@@ -52,7 +52,7 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
     else:
         tokens = tokenizer.tokenize(answer_obj)
     gold_label_ids = tokenizer.convert_tokens_to_ids(tokens)
-
+    
     wo_tokenized_inputs = tokenizer(prompt_without_context, return_tensors="pt")
     wo_input_ids = wo_tokenized_inputs["input_ids"].to(device)
     # attention mask tells us where the padding is.
@@ -61,7 +61,13 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
     w_tokenized_inputs = tokenizer(prompt_with_context, return_tensors="pt")
     w_input_ids = w_tokenized_inputs["input_ids"].to(device)
     w_attention_mask = w_tokenized_inputs["attention_mask"].to(device)
-
+    
+    # CRITICAL FIX: Use actual token IDs from the sequence, not from re-tokenizing
+    gen_start_w_temp = w_input_ids.shape[1] - len(gold_label_ids)
+    actual_gold_label_ids = w_input_ids[0, gen_start_w_temp:].tolist()
+    
+    # Use the actual token IDs from the sequence
+    gold_label_ids = actual_gold_label_ids
     
     # record results
     res_dict = {
@@ -78,6 +84,7 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
     layer_end = num_layers
     
     for tgt_layer in range(layer_start, layer_end):
+        
         wo_ffn_activations_dict = dict()
         def wo_forward_hook_fn(module, inp, outp):
             wo_ffn_activations_dict['input'] = inp[0]  # inp type is Tuple
@@ -119,6 +126,13 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
             # baseline & endpoint activations for *that* token
             wo_tok = wo_seq_activ[gen_start_wo + tok_idx].unsqueeze(0)     # no grad
             w_tok  = w_seq_activ[gen_start_w  + tok_idx].unsqueeze(0)       # will need grad
+            
+            # Check if we have the right positions
+            if gen_start_wo + tok_idx >= wo_seq_activ.shape[0]:
+                continue
+            if gen_start_w + tok_idx >= w_seq_activ.shape[0]:
+                continue
+            
             w_tok.requires_grad_(True)
 
             # create points from minimum_activations to maximum_activations for each neuron?
@@ -137,28 +151,41 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
                 batched_ids   = w_input_ids.repeat(args.batch_size_per_inference, 1)
                 batched_mask  = w_attention_mask.repeat(args.batch_size_per_inference, 1)
 
-                pos_idx = gen_start_w + tok_idx                           # seq position
+                # CRITICAL FIX: Position should be where we PREDICT the token, not where it appears
+                pos_idx = gen_start_w + tok_idx - 1  # Position to predict the current token
+                
+                # Validate position
+                if tok_idx == 0:
+                    if pos_idx < 0:
+                        continue
+                    if pos_idx >= batched_ids.shape[1]:
+                        continue
 
                 def i_forward_hook_change_fn(module, inp):
-                    inp0 = inp[0]
+                    inp0 = inp[0].clone()  # Clone to avoid in-place modification issues
+                    original_shape = inp0.shape
                     inp0[:, pos_idx, :] = batch_activations
                     return (inp0,)
 
                 change_hook = get_mlp_layer(model, arch_info, tgt_layer).register_forward_pre_hook(i_forward_hook_change_fn)
-                # output cacluatte for each of batch_size_per_inference pertubations (since repeat was used)
-                # args.batch_size_per_inference - this arg is used so that for large no of steps between w and w0, we dont go OOM (mini-batch)
-                # we can question that output is calculated per batch (for all steps) and not per neuron, but it doesnt matter as taking gradient will isolate the neuron 
+                
+                # REMOVED: model.train()/model.eval() switching as per user request
                 outputs = model(input_ids=batched_ids,
                                 attention_mask=batched_mask)
+                
                 tgt_logits = outputs.logits[:, pos_idx, :]                # (b,|V|)
                 tgt_probs  = F.softmax(tgt_logits, dim=1)                 # (b,|V|)
 
                 # scalar prob for THIS gold token
                 gold_scalar = tgt_probs[:, token_id]                      # (b,)
+                
                 # Compute gradient of the gold‐token probability w.r.t. the FFN inputs - per neuron
-                grads = torch.autograd.grad(
-                    torch.unbind(gold_scalar), w_tok,
-                    retain_graph=True)[0]                                 # (b,d)
+                try:
+                    grads = torch.autograd.grad(
+                        torch.unbind(gold_scalar), batch_activations,
+                        retain_graph=True)[0]                                 # (b,d)
+                except RuntimeError as e:
+                    grads = torch.zeros_like(batch_activations)
 
                 change_hook.remove()
 

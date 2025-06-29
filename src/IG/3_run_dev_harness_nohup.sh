@@ -153,7 +153,7 @@ for enhance_val in "${enhance_metrics[@]}"; do
         --max_seq_length 500 \
         --enhance_cn_num ${enhance_cn_num} \
         --enhance_strength ${enhance_strength} \
-        --max_new_tokens 256 \
+        --max_new_tokens 384 \
         --batch_size 200 \
         --no_of_samples 1300 \
         --percentage

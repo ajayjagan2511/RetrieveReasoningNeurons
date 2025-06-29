@@ -10,6 +10,8 @@ def extract_data_from_directory(input_dir: str) -> List[Dict[str, Any]]:
     and extracts relevant data from them.
 
     The expected directory structure is:
+    .../gsm8k-qwen-2.5-14b-instruct-x-y/any_folder_name/any_file_name.json
+    or
     .../gsm8k-llama-2-7b-chat-x-y/any_folder_name/any_file_name.json
     where 'x' is the percentage of neurons and 'y' is the enhancement rate.
 
@@ -23,8 +25,8 @@ def extract_data_from_directory(input_dir: str) -> List[Dict[str, Any]]:
     """
     results = []
     # Regex to capture the percentage of neurons (x) and enhancement rate (y)
-    # from the directory name.
-    dir_pattern = re.compile(r'gsm8k-llama-2-7b-chat-([\d\.]+)-([\d\.]+)')
+    # from the directory name. Supports both qwen and llama model patterns.
+    dir_pattern = re.compile(r'gsm8k-(?:qwen-2\.5-14b-instruct|llama-2-7b-chat)-([\d\.]+)-([\d\.]+)')
 
     # os.walk efficiently traverses the directory tree.
     for root, dirs, files in os.walk(input_dir):

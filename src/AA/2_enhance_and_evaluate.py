@@ -220,6 +220,10 @@ def main():
                         default=256,
                         type=int,
                         help="The maximum number of new tokens to generate")
+    parser.add_argument("--percentage",
+                        default=False,
+                        action='store_true',
+                        help="Set this flag to treat enhance_cn_num as percentage of total available neurons instead of absolute number")
 
     args = parser.parse_args()
 

@@ -42,7 +42,7 @@ python src/AA/1_calculate_attribution.py \
     --output_dir results/attribution/AA/gsm8k \
     --gpu_id 0 \
     --max_seq_length 128 \
-    --batch_size 10 \
+    --batch_size 500 \
     --combine_method "avg" \
     --max_new_tokens 128 \
     --cn_dir results/cn/AA/gsm8k
