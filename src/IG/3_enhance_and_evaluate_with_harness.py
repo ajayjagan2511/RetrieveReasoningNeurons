@@ -183,7 +183,7 @@ def main():
                         help="random seed for initialization")
     parser.add_argument("--enhance_cn_num",
                         default=20,
-                        type=int,
+                        type=float,
                         help="The number of context-aware neurons to be erased (or percentage if --percentage flag is set)")
     parser.add_argument("--percentage",
                         default=False,

@@ -1,10 +1,10 @@
 nohup: ignoring input
 PYTHONPATH: /home/ajayjagan2511/retrieve_COT_neurons:
-Job started at Fri Jun 27 11:24:26 AM CDT 2025
+Job started at Mon Jun 30 12:53:38 PM CDT 2025
 CUDA_VISIBLE_DEVICES set to: 3
 PYTORCH_CUDA_ALLOC_CONF set to: expandable_segments:True
 GPU cache cleared
-Fri Jun 27 11:24:27 2025       
+Mon Jun 30 12:53:40 2025       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 575.57.08              Driver Version: 575.57.08      CUDA Version: 12.9     |
 |-----------------------------------------+------------------------+----------------------+
@@ -13,19 +13,19 @@ Fri Jun 27 11:24:27 2025
 |                                         |                        |               MIG M. |
 |=========================================+========================+======================|
 |   0  NVIDIA H100 NVL                Off |   00000000:01:00.0 Off |                    0 |
-| N/A   22C    P0             58W /  400W |       0MiB /  95830MiB |      0%      Default |
+| N/A   55C    P0            313W /  400W |   59481MiB /  95830MiB |    100%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   1  NVIDIA H100 NVL                Off |   00000000:21:00.0 Off |                    0 |
-| N/A   23C    P0             58W /  400W |       0MiB /  95830MiB |      0%      Default |
+| N/A   55C    P0            307W /  400W |   59587MiB /  95830MiB |     87%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   2  NVIDIA H100 NVL                Off |   00000000:41:00.0 Off |                    0 |
-| N/A   64C    P0            390W /  400W |   84975MiB /  95830MiB |     99%      Default |
+| N/A   62C    P0            397W /  400W |   88023MiB /  95830MiB |     96%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   3  NVIDIA H100 NVL                Off |   00000000:61:00.0 Off |                    0 |
-| N/A   23C    P0             59W /  400W |       0MiB /  95830MiB |      0%      Default |
+| N/A   29C    P0             60W /  400W |       0MiB /  95830MiB |      0%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
                                                                                          
@@ -34,216 +34,22 @@ Fri Jun 27 11:24:27 2025
 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
 |        ID   ID                                                               Usage      |
 |=========================================================================================|
-|    2   N/A  N/A         2478565      C   python                                84966MiB |
+|    0   N/A  N/A         3350386      C   ...conda3/envs/simclr/bin/python      59460MiB |
+|    1   N/A  N/A         3350387      C   ...conda3/envs/simclr/bin/python      59566MiB |
+|    2   N/A  N/A         3746097      C   python                                88014MiB |
 +-----------------------------------------------------------------------------------------+
 device: cuda:0 n_gpu: 1, distributed training: False
 ***** CUDA.empty_cache() *****
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:06,  1.12it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.39it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.52it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.60it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.63it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.65it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.05it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.71it/s]
-06/27/2025 11:24:36 - INFO - __main__ -   Detected model type: qwen
-06/27/2025 11:24:36 - INFO - __main__ -   Number of hidden layers: 48
-06/27/2025 11:24:36 - INFO - __main__ -   Using layers 40 to 47 for attribution analysis (8 layers)
-06/27/2025 11:24:36 - INFO - __main__ -   Analyzing MLP component: down_proj
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:08,  1.18s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:05,  1.19it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.36it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.47it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.53it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:04<00:01,  1.58it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.61it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:05<00:00,  1.99it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:05<00:00,  1.59it/s]
+06/30/2025 12:53:49 - INFO - __main__ -   Detected model type: qwen
+06/30/2025 12:53:49 - INFO - __main__ -   Number of hidden layers: 48
+06/30/2025 12:53:49 - INFO - __main__ -   Using layers 40 to 47 for attribution analysis (8 layers)
+06/30/2025 12:53:49 - INFO - __main__ -   Analyzing MLP component: down_proj
 Start process, dataset size: 200
   0%|          | 0/200 [00:00<?, ?it/s]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  0%|          | 1/200 [02:58<9:51:59, 178.49s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  1%|          | 2/200 [05:51<9:38:24, 175.27s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  2%|▏         | 3/200 [09:07<10:06:08, 184.61s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  2%|▏         | 4/200 [12:22<10:17:20, 188.98s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  2%|▎         | 5/200 [15:12<9:52:02, 182.17s/it] The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  3%|▎         | 6/200 [18:34<10:09:58, 188.65s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  4%|▎         | 7/200 [21:51<10:16:07, 191.54s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  4%|▍         | 8/200 [25:58<11:08:48, 209.00s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  4%|▍         | 9/200 [30:03<11:41:18, 220.31s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  5%|▌         | 10/200 [33:29<11:23:37, 215.88s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  6%|▌         | 11/200 [37:20<11:35:11, 220.69s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  6%|▌         | 12/200 [41:24<11:53:32, 227.72s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  6%|▋         | 13/200 [44:23<11:03:45, 212.97s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  7%|▋         | 14/200 [47:47<10:51:33, 210.18s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  8%|▊         | 15/200 [50:46<10:19:22, 200.88s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  8%|▊         | 16/200 [54:29<10:35:48, 207.33s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  8%|▊         | 17/200 [57:40<10:17:40, 202.52s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  9%|▉         | 18/200 [1:01:22<10:31:58, 208.34s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 10%|▉         | 19/200 [1:04:21<10:02:14, 199.64s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 10%|█         | 20/200 [1:07:56<10:12:10, 204.06s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 10%|█         | 21/200 [1:11:30<10:18:11, 207.22s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 11%|█         | 22/200 [1:14:39<9:58:09, 201.63s/it] The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 12%|█▏        | 23/200 [1:17:54<9:49:33, 199.85s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 12%|█▏        | 24/200 [1:21:10<9:42:36, 198.62s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 12%|█▎        | 25/200 [1:24:47<9:55:39, 204.22s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 13%|█▎        | 26/200 [1:28:39<10:15:47, 212.34s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 14%|█▎        | 27/200 [1:31:48<9:52:33, 205.51s/it] The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 14%|█▍        | 28/200 [1:35:30<10:03:07, 210.39s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 14%|█▍        | 29/200 [1:38:40<9:41:44, 204.12s/it] The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 15%|█▌        | 30/200 [1:41:56<9:31:26, 201.68s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 16%|█▌        | 31/200 [1:45:16<9:26:40, 201.19s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 16%|█▌        | 32/200 [1:48:39<9:25:21, 201.92s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 16%|█▋        | 33/200 [1:53:02<10:12:49, 220.18s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 17%|█▋        | 34/200 [1:56:27<9:56:12, 215.50s/it] The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 18%|█▊        | 35/200 [1:59:27<9:24:05, 205.13s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 18%|█▊        | 36/200 [2:02:32<9:04:05, 199.06s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 18%|█▊        | 37/200 [2:05:39<8:50:25, 195.25s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 19%|█▉        | 38/200 [2:09:08<8:58:26, 199.42s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 20%|█▉        | 39/200 [2:12:43<9:07:43, 204.12s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 20%|██        | 40/200 [2:16:10<9:06:59, 205.12s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 20%|██        | 41/200 [2:19:10<8:42:53, 197.32s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 21%|██        | 42/200 [2:22:37<8:47:14, 200.22s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 22%|██▏       | 43/200 [2:26:16<8:58:51, 205.93s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 22%|██▏       | 44/200 [2:29:32<8:47:32, 202.90s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 22%|██▎       | 45/200 [2:32:51<8:41:40, 201.94s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 23%|██▎       | 46/200 [2:36:33<8:53:32, 207.88s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 24%|██▎       | 47/200 [2:39:54<8:44:34, 205.71s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 24%|██▍       | 48/200 [2:43:02<8:27:49, 200.45s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 24%|██▍       | 49/200 [2:46:11<8:16:10, 197.15s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 25%|██▌       | 50/200 [2:49:29<8:13:00, 197.21s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 26%|██▌       | 51/200 [2:53:13<8:30:07, 205.42s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 26%|██▌       | 52/200 [2:56:28<8:18:47, 202.21s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 26%|██▋       | 53/200 [2:59:33<8:02:54, 197.10s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 27%|██▋       | 54/200 [3:02:51<7:59:57, 197.24s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 28%|██▊       | 55/200 [3:06:18<8:03:54, 200.24s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 28%|██▊       | 56/200 [3:09:12<7:41:41, 192.37s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 28%|██▊       | 57/200 [3:12:32<7:44:01, 194.69s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 29%|██▉       | 58/200 [3:15:49<7:42:26, 195.40s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 30%|██▉       | 59/200 [3:19:24<7:53:15, 201.39s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 30%|███       | 60/200 [3:23:16<8:10:40, 210.29s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 30%|███       | 61/200 [3:26:32<7:57:50, 206.26s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 31%|███       | 62/200 [3:30:43<8:24:57, 219.55s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 32%|███▏      | 63/200 [3:33:47<7:57:05, 208.94s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 32%|███▏      | 64/200 [3:37:49<8:15:53, 218.77s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 32%|███▎      | 65/200 [3:41:03<7:55:41, 211.42s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 33%|███▎      | 66/200 [3:44:03<7:31:16, 202.07s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 34%|███▎      | 67/200 [3:47:29<7:30:13, 203.11s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 34%|███▍      | 68/200 [3:51:09<7:37:48, 208.09s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 34%|███▍      | 69/200 [3:54:24<7:26:02, 204.29s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 35%|███▌      | 70/200 [3:57:18<7:02:55, 195.20s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 36%|███▌      | 71/200 [4:00:13<6:46:28, 189.06s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 36%|███▌      | 72/200 [4:03:36<6:52:38, 193.43s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 36%|███▋      | 73/200 [4:07:19<7:08:11, 202.30s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 37%|███▋      | 74/200 [4:10:44<7:06:27, 203.07s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 38%|███▊      | 75/200 [4:13:55<6:55:35, 199.48s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 38%|███▊      | 76/200 [4:17:15<6:52:13, 199.47s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 38%|███▊      | 77/200 [4:20:08<6:32:44, 191.58s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 39%|███▉      | 78/200 [4:23:28<6:34:29, 194.01s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 40%|███▉      | 79/200 [4:26:47<6:34:12, 195.47s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 40%|████      | 80/200 [4:29:30<6:11:32, 185.77s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 40%|████      | 81/200 [4:32:46<6:14:52, 189.01s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 41%|████      | 82/200 [4:36:48<6:42:51, 204.84s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 42%|████▏     | 83/200 [4:39:47<6:24:22, 197.11s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 42%|████▏     | 84/200 [4:43:07<6:22:48, 198.01s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 42%|████▎     | 85/200 [4:46:26<6:19:48, 198.16s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 43%|████▎     | 86/200 [4:49:44<6:16:50, 198.34s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 44%|████▎     | 87/200 [4:52:55<6:09:04, 195.97s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 44%|████▍     | 88/200 [4:56:16<6:08:44, 197.54s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 44%|████▍     | 89/200 [4:59:10<5:52:13, 190.40s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 45%|████▌     | 90/200 [5:02:30<5:54:23, 193.31s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 46%|████▌     | 91/200 [5:05:36<5:47:11, 191.11s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 46%|████▌     | 92/200 [5:09:09<5:56:06, 197.84s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 46%|████▋     | 93/200 [5:12:34<5:56:35, 199.96s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 47%|████▋     | 94/200 [5:15:34<5:42:35, 193.92s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 48%|████▊     | 95/200 [5:18:26<5:27:50, 187.33s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 48%|████▊     | 96/200 [5:21:47<5:31:32, 191.27s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 48%|████▊     | 97/200 [5:25:10<5:34:36, 194.92s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 49%|████▉     | 98/200 [5:29:23<6:00:44, 212.21s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 50%|████▉     | 99/200 [5:33:03<6:01:20, 214.66s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 50%|█████     | 100/200 [5:36:52<6:04:56, 218.96s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 50%|█████     | 101/200 [5:40:14<5:52:40, 213.74s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 51%|█████     | 102/200 [5:44:19<6:04:52, 223.39s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 52%|█████▏    | 103/200 [5:47:37<5:48:23, 215.50s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 52%|█████▏    | 104/200 [5:51:40<5:58:09, 223.85s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 52%|█████▎    | 105/200 [5:54:38<5:32:34, 210.05s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 53%|█████▎    | 106/200 [5:57:32<5:12:05, 199.21s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 54%|█████▎    | 107/200 [6:00:30<4:59:03, 192.94s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 54%|█████▍    | 108/200 [6:04:22<5:13:45, 204.63s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 55%|█████▍    | 109/200 [6:07:41<5:07:38, 202.84s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 55%|█████▌    | 110/200 [6:09:09<4:12:56, 168.62s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 56%|█████▌    | 111/200 [6:12:29<4:24:01, 177.99s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 56%|█████▌    | 112/200 [6:15:38<4:25:43, 181.18s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 56%|█████▋    | 113/200 [6:19:18<4:39:33, 192.80s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 57%|█████▋    | 114/200 [6:22:40<4:40:28, 195.68s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 57%|█████▊    | 115/200 [6:25:29<4:26:02, 187.79s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 58%|█████▊    | 116/200 [6:28:52<4:28:57, 192.11s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 58%|█████▊    | 117/200 [6:32:57<4:47:49, 208.07s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 59%|█████▉    | 118/200 [6:36:49<4:53:58, 215.11s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 60%|█████▉    | 119/200 [6:39:49<4:36:28, 204.79s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 60%|██████    | 120/200 [6:42:57<4:26:19, 199.74s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 60%|██████    | 121/200 [6:46:33<4:29:14, 204.49s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 61%|██████    | 122/200 [6:49:55<4:24:53, 203.76s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 62%|██████▏   | 123/200 [6:53:34<4:27:26, 208.39s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 62%|██████▏   | 124/200 [6:56:58<4:22:25, 207.17s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 62%|██████▎   | 125/200 [7:00:19<4:16:38, 205.32s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 63%|██████▎   | 126/200 [7:03:13<4:01:26, 195.77s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 64%|██████▎   | 127/200 [7:06:03<3:48:49, 188.07s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 64%|██████▍   | 128/200 [7:09:54<4:01:17, 201.08s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 64%|██████▍   | 129/200 [7:13:32<4:03:46, 206.01s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 65%|██████▌   | 130/200 [7:16:29<3:50:24, 197.49s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 66%|██████▌   | 131/200 [7:19:48<3:47:32, 197.86s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 66%|██████▌   | 132/200 [7:24:01<4:02:49, 214.26s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 66%|██████▋   | 133/200 [7:26:55<3:45:58, 202.36s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 67%|██████▋   | 134/200 [7:30:03<3:37:43, 197.93s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 68%|██████▊   | 135/200 [7:33:24<3:35:27, 198.89s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 68%|██████▊   | 136/200 [7:36:25<3:26:15, 193.36s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 68%|██████▊   | 137/200 [7:39:45<3:25:15, 195.48s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 69%|██████▉   | 138/200 [7:43:06<3:23:42, 197.13s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 70%|██████▉   | 139/200 [7:46:17<3:18:31, 195.27s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 70%|███████   | 140/200 [7:50:02<3:24:10, 204.17s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 70%|███████   | 141/200 [7:53:23<3:20:01, 203.41s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 71%|███████   | 142/200 [7:56:28<3:11:08, 197.73s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 72%|███████▏  | 143/200 [8:00:06<3:13:46, 203.97s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 72%|███████▏  | 144/200 [8:03:23<3:08:17, 201.74s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 72%|███████▎  | 145/200 [8:07:26<3:16:15, 214.10s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 73%|███████▎  | 146/200 [8:10:25<3:03:19, 203.70s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 74%|███████▎  | 147/200 [8:13:46<2:59:12, 202.87s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 74%|███████▍  | 148/200 [8:16:46<2:49:44, 195.86s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 74%|███████▍  | 149/200 [8:19:44<2:41:53, 190.46s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 75%|███████▌  | 150/200 [8:22:39<2:34:56, 185.94s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 76%|███████▌  | 151/200 [8:25:37<2:29:56, 183.60s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 76%|███████▌  | 152/200 [8:28:34<2:25:20, 181.67s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 76%|███████▋  | 153/200 [8:31:28<2:20:29, 179.34s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 77%|███████▋  | 154/200 [8:34:46<2:21:37, 184.73s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 78%|███████▊  | 155/200 [8:38:21<2:25:26, 193.91s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 78%|███████▊  | 156/200 [8:41:41<2:23:32, 195.73s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 78%|███████▊  | 157/200 [8:45:04<2:21:57, 198.09s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 79%|███████▉  | 158/200 [8:48:32<2:20:39, 200.94s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 80%|███████▉  | 159/200 [8:51:30<2:12:41, 194.18s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 80%|████████  | 160/200 [8:54:29<2:06:23, 189.59s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 80%|████████  | 161/200 [8:57:55<2:06:23, 194.44s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 81%|████████  | 162/200 [9:01:00<2:01:15, 191.46s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 82%|████████▏ | 163/200 [9:04:21<1:59:59, 194.57s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 82%|████████▏ | 164/200 [9:08:01<2:01:10, 201.95s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 82%|████████▎ | 165/200 [9:11:11<1:55:43, 198.38s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 83%|████████▎ | 166/200 [9:14:49<1:55:50, 204.43s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 84%|████████▎ | 167/200 [9:18:51<1:58:36, 215.66s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 84%|████████▍ | 168/200 [9:22:15<1:53:09, 212.16s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 84%|████████▍ | 169/200 [9:25:54<1:50:37, 214.12s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 85%|████████▌ | 170/200 [9:29:04<1:43:32, 207.08s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 86%|████████▌ | 171/200 [9:32:01<1:35:43, 198.06s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 86%|████████▌ | 172/200 [9:35:02<1:29:57, 192.76s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 86%|████████▋ | 173/200 [9:38:10<1:26:07, 191.39s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 87%|████████▋ | 174/200 [9:41:30<1:24:02, 193.95s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 88%|████████▊ | 175/200 [9:44:48<1:21:16, 195.08s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 88%|████████▊ | 176/200 [9:50:30<1:35:42, 239.26s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 88%|████████▊ | 177/200 [9:53:20<1:23:46, 218.53s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 89%|████████▉ | 178/200 [9:56:42<1:18:17, 213.54s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 90%|████████▉ | 179/200 [10:00:32<1:16:28, 218.52s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 90%|█████████ | 180/200 [10:03:55<1:11:13, 213.66s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 90%|█████████ | 181/200 [10:07:00<1:05:00, 205.29s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 91%|█████████ | 182/200 [10:10:20<1:01:07, 203.76s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 92%|█████████▏| 183/200 [10:13:56<58:43, 207.25s/it]  The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 92%|█████████▏| 184/200 [10:17:41<56:41, 212.57s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 92%|█████████▎| 185/200 [10:21:42<55:17, 221.14s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 93%|█████████▎| 186/200 [10:24:51<49:22, 211.63s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 94%|█████████▎| 187/200 [10:27:49<43:40, 201.55s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 94%|█████████▍| 188/200 [10:31:25<41:09, 205.77s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 94%|█████████▍| 189/200 [10:34:23<36:11, 197.39s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 95%|█████████▌| 190/200 [10:37:44<33:06, 198.62s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 96%|█████████▌| 191/200 [10:40:43<28:53, 192.59s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 96%|█████████▌| 192/200 [10:44:07<26:07, 195.90s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 96%|█████████▋| 193/200 [10:47:27<23:00, 197.25s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 97%|█████████▋| 194/200 [10:50:44<19:42, 197.11s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 98%|█████████▊| 195/200 [10:54:21<16:55, 203.05s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 98%|█████████▊| 196/200 [10:57:37<13:23, 200.96s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 98%|█████████▊| 197/200 [11:00:26<09:34, 191.59s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
- 99%|█████████▉| 198/200 [11:03:36<06:22, 191.04s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-100%|█████████▉| 199/200 [11:06:57<03:14, 194.04s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-100%|██████████| 200/200 [11:10:34<00:00, 200.96s/it]100%|██████████| 200/200 [11:10:34<00:00, 201.17s/it]
-Saved in results/attribution/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-down_proj-context.rlt.jsonl
-***** Costing time: 40234.8368 seconds *****
+  0%|          | 1/200 [02:58<9:51:42, 178.40s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+  1%|          | 2/200 [05:50<9:37:25, 174.98s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+  2%|▏         | 3/200 [09:06<10:05:30, 184.42s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+  2%|▏         | 4/200 [12:22<10:16:55, 188.86s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+  2%|▎         | 5/200 [15:11<9:50:42, 181.76s/it] The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+  3%|▎         | 6/200 [18:32<10:08:57, 188.34s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.

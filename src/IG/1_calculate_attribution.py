@@ -193,6 +193,11 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
                          else ig_tok + grads.sum(dim=0)
 
             ig_tok = ig_tok * activations_step                            # (d,)
+            
+            # Optionally clamp negative per-token attributions to 0
+            if args.clamp_negatives:
+                ig_tok = torch.clamp(ig_tok, min=0.0)
+            
             ig_gold_accum += ig_tok
 
         # combine across tokens
@@ -386,6 +391,10 @@ def main():
                     type=str,
                     choices=["down_proj", "up_proj", "gate_proj"],
                     help="Which MLP projection layer to analyze (down_proj|up_proj|gate_proj).")
+    parser.add_argument("--clamp_negatives",
+                    default=False,
+                    action='store_true',
+                    help="Clamp negative attribution values to 0 before neuron identification.")
 
 
     args = parser.parse_args()

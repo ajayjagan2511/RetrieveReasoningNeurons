@@ -46,11 +46,12 @@ python src/IG/1_calculate_attribution.py \
     --data_path data/gsm8k/gsm8k_with_cot.jsonl \
     --model_name qwen-2.5-14b-instruct \
     --dataset_name gsm8k \
-    --output_dir results/attribution/IG/gsm8k \
+    --output_dir results/attribution/IG/gsm8k_clamped \
     --gpu_id $gpu_id \
     --max_seq_length 128 \
     --batch_size 10 \
     --combine_method "avg" \
     --max_new_tokens 128 \
     --batch_size_per_inference 10 \
-    --mlp_proj_type "down_proj"
+    --mlp_proj_type "down_proj" \
+    --clamp_negatives
