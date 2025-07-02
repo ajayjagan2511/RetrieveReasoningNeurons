@@ -79,8 +79,27 @@ echo "$model_path $model_name"
 #     "2.25 2.5"
 # )
 
-declare -a enhance_metrics=(  
-    "2.25 2.5"    
+# declare -a enhance_metrics=(  
+#     "1 1"
+#     "2 2"
+#     "2 2.25"
+#     "2 2.5"
+#     "2.25 2"
+#     "2.25 2.25"
+#     "2.25 2.5"
+#     "2.5 2"
+#     "2.5 2.25"
+#     "2.5 2.5"
+# )
+declare -a enhance_metrics=( 
+    "1 1.25"
+    "1.5 1.25"
+    "1 1.5"
+    "1.5 1.5"
+    "1 2"
+    "1.5 2"
+    "1 2.5"
+    "1.5 2.5"
 )
 
 for enhance_val in "${enhance_metrics[@]}"; do
@@ -90,9 +109,9 @@ for enhance_val in "${enhance_metrics[@]}"; do
     echo "Evaluating enhanced $model_name with gsm8k, where enhance_cn_num=${enhance_cn_num}, enhance_strength=${enhance_strength}"
     python src/IG/3_enhance_and_evaluate_with_harness.py \
         --model_path $model_path \
-        --cn_dir results/cn/IG/gsm8k \
-        --output_dir eval_results/dev_results/IG/gsm8k_harness_nohup_qwen/outputs \
-        --metric_dir eval_results/dev_results/IG/gsm8k_harness_nohup_qwen/metrics \
+        --cn_dir results/cn/IG/gsm8k_norm \
+        --output_dir eval_results/dev_results/IG/gsm8k_harness_nohup_qwen_norm/outputs \
+        --metric_dir eval_results/dev_results/IG/gsm8k_harness_nohup_qwen_norm/metrics \
         --model_name $model_name \
         --gpu_id $gpu_id \
         --max_seq_length 500 \

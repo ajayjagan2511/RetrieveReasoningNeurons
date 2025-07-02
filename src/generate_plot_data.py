@@ -74,7 +74,7 @@ def generate_plot_data(data):
 
 def main():
     # File path
-    accuracy_file = "../plots/accuracy_graphs/IG_qwen/accuracy_values.txt"
+    accuracy_file = "../plots/accuracy_graphs/AA_llama2/accuracy_values.txt"
     
     # Parse data
     print("Parsing accuracy data...")
