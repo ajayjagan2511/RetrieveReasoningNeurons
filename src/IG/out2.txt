@@ -1,10 +1,10 @@
 nohup: ignoring input
 PYTHONPATH: /home/ajayjagan2511/retrieve_COT_neurons:
-Job started at Fri Jun 27 10:39:40 PM CDT 2025
+Job started at Tue Jul  1 11:03:42 PM CDT 2025
 CUDA_VISIBLE_DEVICES set to: 3
 PYTORCH_CUDA_ALLOC_CONF set to: expandable_segments:True
 GPU cache cleared
-Fri Jun 27 22:39:41 2025       
+Tue Jul  1 23:03:43 2025       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 575.57.08              Driver Version: 575.57.08      CUDA Version: 12.9     |
 |-----------------------------------------+------------------------+----------------------+
@@ -13,19 +13,19 @@ Fri Jun 27 22:39:41 2025
 |                                         |                        |               MIG M. |
 |=========================================+========================+======================|
 |   0  NVIDIA H100 NVL                Off |   00000000:01:00.0 Off |                    0 |
-| N/A   22C    P0             58W /  400W |       4MiB /  95830MiB |      0%      Default |
+| N/A   67C    P0            398W /  400W |   11645MiB /  95830MiB |    100%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   1  NVIDIA H100 NVL                Off |   00000000:21:00.0 Off |                    0 |
-| N/A   23C    P0             58W /  400W |       4MiB /  95830MiB |      0%      Default |
+| N/A   62C    P0            398W /  400W |   82141MiB /  95830MiB |     95%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   2  NVIDIA H100 NVL                Off |   00000000:41:00.0 Off |                    0 |
-| N/A   62C    P0            386W /  400W |   74971MiB /  95830MiB |     98%      Default |
+| N/A   61C    P0            397W /  400W |   92759MiB /  95830MiB |     96%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   3  NVIDIA H100 NVL                Off |   00000000:61:00.0 Off |                    0 |
-| N/A   23C    P0             59W /  400W |       4MiB /  95830MiB |      0%      Default |
+| N/A   26C    P0             59W /  400W |       0MiB /  95830MiB |      0%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
                                                                                          
@@ -34,10 +34,64 @@ Fri Jun 27 22:39:41 2025
 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
 |        ID   ID                                                               Usage      |
 |=========================================================================================|
-|    2   N/A  N/A         2638665      C   python                                74962MiB |
+|    0   N/A  N/A          121660      C   python3                               11602MiB |
+|    1   N/A  N/A          120035      C   python                                82126MiB |
+|    2   N/A  N/A          117280      C   python                                92750MiB |
 +-----------------------------------------------------------------------------------------+
-===========> parsing important position in results/attribution/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-down_proj-context.rlt.jsonl
-  0%|          | 0/200 [00:00<?, ?it/s]  2%|▎         | 5/200 [00:00<00:04, 40.31it/s]  5%|▌         | 10/200 [00:00<00:04, 38.97it/s]  7%|▋         | 14/200 [00:00<00:04, 38.18it/s]  9%|▉         | 18/200 [00:00<00:04, 38.71it/s] 12%|█▏        | 23/200 [00:00<00:04, 39.40it/s] 14%|█▎        | 27/200 [00:00<00:04, 38.98it/s] 16%|█▌        | 31/200 [00:00<00:04, 38.82it/s] 18%|█▊        | 35/200 [00:00<00:04, 38.52it/s] 20%|█▉        | 39/200 [00:01<00:04, 38.60it/s] 22%|██▏       | 44/200 [00:01<00:03, 39.09it/s] 24%|██▍       | 48/200 [00:01<00:03, 38.05it/s] 26%|██▌       | 52/200 [00:01<00:03, 38.10it/s] 28%|██▊       | 56/200 [00:01<00:03, 37.59it/s] 30%|███       | 60/200 [00:01<00:03, 37.42it/s] 32%|███▏      | 64/200 [00:01<00:03, 37.67it/s] 34%|███▍      | 68/200 [00:01<00:03, 37.33it/s] 36%|███▌      | 72/200 [00:01<00:04, 31.81it/s] 38%|███▊      | 76/200 [00:02<00:03, 33.14it/s] 40%|████      | 80/200 [00:02<00:03, 34.64it/s] 42%|████▏     | 84/200 [00:02<00:03, 35.21it/s] 44%|████▍     | 88/200 [00:02<00:03, 36.12it/s] 46%|████▌     | 92/200 [00:02<00:02, 36.34it/s] 48%|████▊     | 96/200 [00:02<00:02, 36.42it/s] 50%|█████     | 100/200 [00:02<00:02, 37.05it/s] 52%|█████▏    | 104/200 [00:02<00:02, 35.23it/s] 54%|█████▍    | 108/200 [00:02<00:02, 35.99it/s] 56%|█████▌    | 112/200 [00:03<00:02, 36.16it/s] 58%|█████▊    | 116/200 [00:03<00:02, 36.87it/s] 60%|██████    | 120/200 [00:03<00:02, 36.95it/s] 62%|██████▏   | 124/200 [00:03<00:02, 36.60it/s] 64%|██████▍   | 128/200 [00:03<00:01, 37.12it/s] 66%|██████▌   | 132/200 [00:03<00:01, 37.01it/s] 68%|██████▊   | 136/200 [00:03<00:01, 37.53it/s] 70%|███████   | 140/200 [00:03<00:01, 37.05it/s] 72%|███████▏  | 144/200 [00:03<00:01, 37.20it/s] 74%|███████▍  | 148/200 [00:04<00:01, 28.48it/s] 76%|███████▌  | 152/200 [00:04<00:01, 30.85it/s] 78%|███████▊  | 156/200 [00:04<00:01, 28.90it/s] 80%|████████  | 160/200 [00:04<00:01, 31.02it/s] 82%|████████▏ | 164/200 [00:04<00:01, 32.47it/s] 84%|████████▍ | 168/200 [00:04<00:00, 33.77it/s] 86%|████████▌ | 172/200 [00:04<00:00, 35.06it/s] 88%|████████▊ | 176/200 [00:04<00:00, 35.19it/s] 90%|█████████ | 180/200 [00:05<00:00, 36.14it/s] 92%|█████████▏| 184/200 [00:05<00:00, 36.30it/s] 94%|█████████▍| 188/200 [00:05<00:00, 36.52it/s] 96%|█████████▌| 192/200 [00:05<00:00, 37.15it/s] 98%|█████████▊| 196/200 [00:05<00:00, 36.82it/s]100%|██████████| 200/200 [00:05<00:00, 37.01it/s]100%|██████████| 200/200 [00:05<00:00, 35.99it/s]
-Total examples: 200
-2's cn_bag has on average 101.085 imp pos. 
-save cns in results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-2.json
+Qwen/Qwen2.5-14B-Instruct qwen-2.5-14b-instruct
+Evaluating enhanced qwen-2.5-14b-instruct with gsm8k, where enhance_cn_num=2.25, enhance_strength=2.5
+INFO 07-01 23:03:48 [__init__.py:244] Automatically detected platform cuda.
+07/01/2025 23:03:50 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
+07/01/2025 23:03:50 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
+07/01/2025 23:03:50 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
+/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:275: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast():
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:09,  1.35s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:05,  1.15it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.40it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.54it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.66it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:04<00:01,  1.73it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.74it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.13it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.66it/s]
+07/01/2025 23:03:55 - INFO - __main__ -   Detected model type: qwen
+07/01/2025 23:03:55 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
+07/01/2025 23:03:55 - INFO - __main__ -   Tokenizer needs space prefix: False
+07/01/2025 23:03:55 - INFO - __main__ -   Analyzing MLP component: down_proj
+07/01/2025 23:03:55 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
+07/01/2025 23:03:55 - INFO - __main__ -   Evaluating enhanced model with strength 2.5...
+/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:301: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast():
+07/01/2025 23:03:55 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
+07/01/2025 23:03:55 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
+07/01/2025 23:03:55 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp3v50xuu5
+07/01/2025 23:04:46 - INFO - __main__ -   Model saved successfully using optimized method
+07/01/2025 23:04:46 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
+07/01/2025 23:05:03 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm8k/gsm8k.yaml (removed root max_tokens if present)
+07/01/2025 23:05:03 - INFO - __main__ -   --- DEBUG: gsm8k.yaml contents after patching ---
+07/01/2025 23:05:03 - INFO - __main__ -   tag:
+07/01/2025 23:05:03 - INFO - __main__ -   - math_word_problems
+07/01/2025 23:05:03 - INFO - __main__ -   task: gsm8k
+07/01/2025 23:05:03 - INFO - __main__ -   dataset_path: gsm8k
+07/01/2025 23:05:03 - INFO - __main__ -   dataset_name: main
+07/01/2025 23:05:03 - INFO - __main__ -   output_type: generate_until
+07/01/2025 23:05:03 - INFO - __main__ -   training_split: train
+07/01/2025 23:05:03 - INFO - __main__ -   fewshot_split: train
+07/01/2025 23:05:03 - INFO - __main__ -   test_split: test
+07/01/2025 23:05:03 - INFO - __main__ -   doc_to_text: 'Question: {{question}}
+07/01/2025 23:05:03 - INFO - __main__ -   
+07/01/2025 23:05:03 - INFO - __main__ -     Answer:'
+07/01/2025 23:05:03 - INFO - __main__ -   doc_to_target: '{{answer}}'
+07/01/2025 23:05:03 - INFO - __main__ -   metric_list:
+07/01/2025 23:05:03 - INFO - __main__ -   - metric: exact_match
+07/01/2025 23:05:03 - INFO - __main__ -     aggregation: mean
+07/01/2025 23:05:03 - INFO - __main__ -     higher_is_better: true
+07/01/2025 23:05:03 - INFO - __main__ -     ignore_case: true
+07/01/2025 23:05:03 - INFO - __main__ -     ignore_punctuation: false
+07/01/2025 23:05:03 - INFO - __main__ -     regexes_to_ignore:
+07/01/2025 23:05:03 - INFO - __main__ -   --- END DEBUG: gsm8k.yaml contents ---
+07/01/2025 23:05:03 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
+07/01/2025 23:05:03 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp3v50xuu5,dtype=float16,tensor_parallel_size=1 --tasks gsm8k --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm8k_harness_nohup_qwen/outputs/gsm8k-qwen-2.5-14b-instruct-2.25-2.5 --log_samples --device cuda:0 --batch_size 200
+07/01/2025 23:08:23 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
+07/01/2025 23:08:32 - INFO - __main__ -   --- lm_eval Results Summary ---
+07/01/2025 23:08:32 - INFO - __main__ -   --- End of Results Summary ---
+07/01/2025 23:08:32 - INFO - __main__ -   --- Running custom GSM8K accuracy evaluation ---
+07/01/2025 23:08:32 - INFO - __main__ -   Custom GSM8K accuracy: 0.8527 (written to eval_results/dev_results/IG/gsm8k_harness_nohup_qwen/outputs/gsm8k-qwen-2.5-14b-instruct-2.25-2.5/__tmp__tmp3v50xuu5/custom_accuracy.txt)
+07/01/2025 23:08:32 - INFO - __main__ -   ***** Final memory cleanup *****
+Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
+Using percentage mode: 2.25% of 4817 total neurons = 108 neurons
+[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31)]
+The number of changed neurons: 108

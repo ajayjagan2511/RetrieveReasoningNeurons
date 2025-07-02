@@ -17,7 +17,8 @@ import torch.nn.functional as F
 import sys
 # Add the src directory to the Python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from utils.enhance_model import enhance_neurons
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'IG')))
+from IG.utils.enhance_model import enhance_neurons
 
 
 # set logger

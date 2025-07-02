@@ -117,6 +117,7 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
 
         # container to accumulate IG across tokens                            
         ig_gold_accum = torch.zeros_like(w_seq_activ[0])
+        per_token_igs = []  # For normalization method
         wo_hook.remove()
         w_hook.remove()
 
@@ -197,12 +198,15 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
             # Optionally clamp negative per-token attributions to 0
             if args.clamp_negatives:
                 ig_tok = torch.clamp(ig_tok, min=0.0)
-            
+            per_token_igs.append(ig_tok)
             ig_gold_accum += ig_tok
-
         # combine across tokens
         if args.combine_method == "avg":
             ig_gold_accum /= len(gold_label_ids)
+        elif args.combine_method == "norm":
+            # Normalize each token's attribution vector, then average
+            normed = [v / (v.norm(p=2) + 1e-8) if v.norm(p=2) > 0 else v for v in per_token_igs]
+            ig_gold_accum = torch.stack(normed, dim=0).mean(dim=0)
 
         # ↓ keep the original book-keeping but store the combined vector
         res_dict['wo_all_ffn_activations'].append(
@@ -380,8 +384,8 @@ def main():
                         help="Number of last layers to analyze.")
     parser.add_argument("--combine_method",             # <-- keep internal name
                         default="avg",
-                        choices=["sum", "avg"],
-                        help="How to combine IG over multiple gold tokens (sum|avg).")
+                        choices=["sum", "avg", "norm"],
+                        help="How to combine IG over multiple gold tokens (sum|avg|norm). 'norm' normalizes each token's attribution vector before combining.")
     parser.add_argument("--max_new_tokens",
                     default=64,
                     type=int,

@@ -48,10 +48,9 @@ python src/IG/1_calculate_attribution.py \
     --dataset_name gsm8k \
     --output_dir results/attribution/IG/gsm8k_clamped \
     --gpu_id $gpu_id \
-    --max_seq_length 128 \
+    --max_seq_length 256 \
     --batch_size 10 \
-    --combine_method "avg" \
+    --combine_method "norm" \
     --max_new_tokens 128 \
     --batch_size_per_inference 10 \
-    --mlp_proj_type "down_proj" \
-    --clamp_negatives
+    --mlp_proj_type "down_proj"

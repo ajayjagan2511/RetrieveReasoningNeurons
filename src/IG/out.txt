@@ -1,10 +1,10 @@
 nohup: ignoring input
 PYTHONPATH: /home/ajayjagan2511/retrieve_COT_neurons:
-Job started at Mon Jun 30 12:53:38 PM CDT 2025
+Job started at Tue Jul  1 11:15:04 PM CDT 2025
 CUDA_VISIBLE_DEVICES set to: 3
 PYTORCH_CUDA_ALLOC_CONF set to: expandable_segments:True
 GPU cache cleared
-Mon Jun 30 12:53:40 2025       
+Tue Jul  1 23:15:06 2025       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 575.57.08              Driver Version: 575.57.08      CUDA Version: 12.9     |
 |-----------------------------------------+------------------------+----------------------+
@@ -13,19 +13,19 @@ Mon Jun 30 12:53:40 2025
 |                                         |                        |               MIG M. |
 |=========================================+========================+======================|
 |   0  NVIDIA H100 NVL                Off |   00000000:01:00.0 Off |                    0 |
-| N/A   55C    P0            313W /  400W |   59481MiB /  95830MiB |    100%      Default |
+| N/A   59C    P0            390W /  400W |   11645MiB /  95830MiB |    100%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   1  NVIDIA H100 NVL                Off |   00000000:21:00.0 Off |                    0 |
-| N/A   55C    P0            307W /  400W |   59587MiB /  95830MiB |     87%      Default |
+| N/A   63C    P0            397W /  400W |   82141MiB /  95830MiB |     95%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   2  NVIDIA H100 NVL                Off |   00000000:41:00.0 Off |                    0 |
-| N/A   62C    P0            397W /  400W |   88023MiB /  95830MiB |     96%      Default |
+| N/A   61C    P0            396W /  400W |   92759MiB /  95830MiB |     96%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   3  NVIDIA H100 NVL                Off |   00000000:61:00.0 Off |                    0 |
-| N/A   29C    P0             60W /  400W |       0MiB /  95830MiB |      0%      Default |
+| N/A   23C    P0             59W /  400W |       0MiB /  95830MiB |      0%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
                                                                                          
@@ -34,22 +34,10 @@ Mon Jun 30 12:53:40 2025
 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
 |        ID   ID                                                               Usage      |
 |=========================================================================================|
-|    0   N/A  N/A         3350386      C   ...conda3/envs/simclr/bin/python      59460MiB |
-|    1   N/A  N/A         3350387      C   ...conda3/envs/simclr/bin/python      59566MiB |
-|    2   N/A  N/A         3746097      C   python                                88014MiB |
+|    0   N/A  N/A          121660      C   python3                               11602MiB |
+|    1   N/A  N/A          120035      C   python                                82126MiB |
+|    2   N/A  N/A          117280      C   python                                92750MiB |
 +-----------------------------------------------------------------------------------------+
 device: cuda:0 n_gpu: 1, distributed training: False
 ***** CUDA.empty_cache() *****
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:08,  1.18s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:05,  1.19it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.36it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.47it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.53it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:04<00:01,  1.58it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.61it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:05<00:00,  1.99it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:05<00:00,  1.59it/s]
-06/30/2025 12:53:49 - INFO - __main__ -   Detected model type: qwen
-06/30/2025 12:53:49 - INFO - __main__ -   Number of hidden layers: 48
-06/30/2025 12:53:49 - INFO - __main__ -   Using layers 40 to 47 for attribution analysis (8 layers)
-06/30/2025 12:53:49 - INFO - __main__ -   Analyzing MLP component: down_proj
-Start process, dataset size: 200
-  0%|          | 0/200 [00:00<?, ?it/s]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  0%|          | 1/200 [02:58<9:51:42, 178.40s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  1%|          | 2/200 [05:50<9:37:25, 174.98s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  2%|▏         | 3/200 [09:06<10:05:30, 184.42s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  2%|▏         | 4/200 [12:22<10:16:55, 188.86s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  2%|▎         | 5/200 [15:11<9:50:42, 181.76s/it] The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  3%|▎         | 6/200 [18:32<10:08:57, 188.34s/it]The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k', 'early_stopping']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:06,  1.07it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.36it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.49it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.57it/s]

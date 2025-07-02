@@ -16,7 +16,8 @@ from transformers import AutoTokenizer, AutoModelForCausalLM, AutoConfig
 
 # Add the src directory to the Python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from utils.enhance_model import enhance_neurons
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'IG')))
+from IG.utils.enhance_model import enhance_neurons
 
 # for llm harness evaluation (minimal imports)
 from lm_eval.evaluator import simple_evaluate
@@ -220,6 +221,10 @@ def main():
                         type=str,
                         choices=["down_proj", "up_proj", "gate_proj"],
                         help="Which MLP projection layer to analyze (down_proj|up_proj|gate_proj).")
+    parser.add_argument("--use_vllm",
+                        default=False,
+                        action='store_true',
+                        help="Set this flag to use vLLM for inference (faster, but requires vllm package)")
 
     args = parser.parse_args()
 
@@ -249,6 +254,7 @@ def main():
 
 
     # ========================== load model and tokenizer ===============================
+    # Remove standalone vLLM inference block. Instead, use vLLM as backend for lm-evaluation-harness if requested.
     # Clear CUDA before loading model
     logger.info("***** Clearing CUDA cache before model loading *****")
     torch.cuda.empty_cache()
@@ -288,7 +294,6 @@ def main():
     logger.info("***** Model loaded successfully, clearing cache *****")
     torch.cuda.empty_cache()
 
-    
     # calculate and enhance context neurons with performance optimizations
     if args.enhance_strength != 1.0:
         logger.info(f'Evaluating enhanced model with strength {args.enhance_strength}...')
@@ -303,41 +308,22 @@ def main():
         logger.info(f'Evaluating original model...')
         cns = []
 
-
     logger.info("***** Running evaluation on GSM8K using lm-evaluation-harness *****")
     
     # Set environment variables properly to avoid warnings
     # HF_HOME is the recommended replacement for TRANSFORMERS_CACHE
     os.environ["HF_HOME"] = os.environ.get("HF_HOME", os.path.expanduser("~/.cache/huggingface"))
-    # Don't remove TRANSFORMERS_CACHE if it exists as it might be used by other code
-    # Just log a note about it
     if "TRANSFORMERS_CACHE" in os.environ:
         logger.info("Note: TRANSFORMERS_CACHE is deprecated and will be removed in v5 of Transformers. Using HF_HOME instead.")
     
-    # Pass model args correctly as a dictionary for the HFLM constructor
-    # Note on max_length: The lm_eval library hardcodes max_gen_toks=256 in the HFLM class.
-    # In generate_until method, it calculates max_ctx_len = max_length - max_gen_toks
-    # and requires max_ctx_len > 0, so max_length must be > 256.
-    # That's why we set max_length to args.max_new_tokens + 256 here.
-    model_args = {
-        "pretrained": model,  # Pass the model instance
-        "tokenizer": tokenizer,  # Pass the tokenizer
-        "max_length": args.max_new_tokens + 256,  # Maximum tokens to generate + context length (hardcoded max_gen_toks in library is 256)
-        "device": str(device),  # Device to use
-    }
-    samples_out_path = os.path.join(args.output_dir, f"gsm8k-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}")
-
     # Use a context manager for temporary directory with cleanup
     with tempfile.TemporaryDirectory() as temp_model_dir:
         logger.info(f"Saving model to temporary directory: {temp_model_dir}")
-        
-        # Use torch.jit.save for faster saving if possible
         try:
-            # Faster saving with minimal files
             model.save_pretrained(
                 temp_model_dir,
-                safe_serialization=True,  # Use safetensors for faster saving
-                max_shard_size="2GB"      # Optimize shard size for faster saving
+                safe_serialization=True,
+                max_shard_size="2GB"
             )
             tokenizer.save_pretrained(temp_model_dir)
             logger.info("Model saved successfully using optimized method")
@@ -348,66 +334,81 @@ def main():
         
         # Free up GPU memory before running subprocess - use del for more aggressive cleanup
         logger.info("Freeing up GPU memory by moving model to CPU and clearing cache")
-        model_cpu = model.to('cpu')  # Keep a CPU copy
-        del model  # Delete the original model
-        torch.cuda.empty_cache()  # Clear CUDA cache
+        model_cpu = model.to('cpu')
+        del model
+        torch.cuda.empty_cache()
         
         # Set various optimization environment variables
         env = os.environ.copy()
         env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True,max_split_size_mb:128"
-        env["TOKENIZERS_PARALLELISM"] = "true"  # Enable parallel tokenization
-        env["TF_CPP_MIN_LOG_LEVEL"] = "2"      # Reduce TensorFlow logging noise
+        env["TOKENIZERS_PARALLELISM"] = "true"
+        env["TF_CPP_MIN_LOG_LEVEL"] = "2"
         
-        # 3. Construct the command-line arguments for the harness with architecture-aware settings
-        model_args_str = get_harness_model_args(temp_model_dir, arch_info, args)
+        # Patch the task YAML for vLLM to set max_tokens before evaluation
+        gsm8k_yaml = "/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm8k/gsm8k.yaml"
+        if args.use_vllm:
+            import yaml
+            # Read YAML
+            with open(gsm8k_yaml, 'r') as f:
+                data = yaml.safe_load(f)
+            # Remove max_tokens from root if present
+            if 'max_tokens' in data:
+                del data['max_tokens']
+            # Ensure generation_kwargs exists
+            if 'generation_kwargs' not in data or data['generation_kwargs'] is None:
+                data['generation_kwargs'] = {}
+            # Set max_tokens only inside generation_kwargs
+            data['generation_kwargs']['max_tokens'] = args.max_new_tokens
+            # Write YAML back
+            with open(gsm8k_yaml, 'w') as f:
+                yaml.dump(data, f, default_flow_style=False, sort_keys=False)
+            logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {gsm8k_yaml} (removed root max_tokens if present)")
         
+        # Construct the command-line arguments for the harness
         command = [
             "lm_eval",
-            "--model", "hf",
-            "--model_args", model_args_str,
+            "--model", "vllm" if args.use_vllm else "hf",
+            # For vLLM, do NOT pass max_tokens/max_new_tokens in model_args
+            "--model_args", f"pretrained={temp_model_dir},dtype=float16,tensor_parallel_size=1" if args.use_vllm else get_harness_model_args(temp_model_dir, arch_info, args),
             "--tasks", "gsm8k",
             "--num_fewshot", "1",
             "--limit", str(args.no_of_samples),
-            "--output_path", samples_out_path,
+            "--output_path", os.path.join(args.output_dir, f"gsm8k-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}"),
             "--log_samples",
             "--device", str(device),
             "--batch_size", str(args.batch_size),
         ]
-
-        # 4. Execute the harness as a subprocess with optimized settings
-        logger.info(f"Running command: {' '.join(command)}")
+        if args.use_vllm:
+            logger.warning("vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.")
+        else:
+            command.extend(["--gen_kwargs", f"max_new_tokens={args.max_new_tokens}"])
         
-        # Use subprocess with optimized settings
+        logger.info(f"Running command: {' '.join(command)}")
         try:
             subprocess_result = subprocess.run(
                 command, 
                 capture_output=True, 
                 text=True, 
                 env=env,
-                timeout=3000  # 45 minute timeout as safeguard
+                timeout=3000
             )
-            
             if subprocess_result.returncode != 0:
                 logger.error("lm-evaluation-harness command failed!")
                 logger.error(f"STDOUT: {subprocess_result.stdout}")
                 logger.error(f"STDERR: {subprocess_result.stderr}")
-                sys.exit(1) # Exit if the command failed
-            
+                sys.exit(1)
             logger.info("lm-evaluation-harness command completed successfully.")
         except subprocess.TimeoutExpired:
             logger.error("lm-evaluation-harness command timed out after 45 minutes")
             sys.exit(1)
-            
-        # Restore model to GPU
-        model = model_cpu.to(device)
-        del model_cpu  # Clean up CPU copy
-
-        # Clear CUDA memory after subprocess execution
-        logger.info("***** CUDA.empty_cache() *****")
-        torch.cuda.empty_cache()
         
-        # Move model back to the original device
+        model = model_cpu.to(device)
+        del model_cpu
+        torch.cuda.empty_cache()
         model = model.to(device)
+
+        # Save the temp_model_dir name for later use outside the with block
+        temp_model_dir_basename = os.path.basename(temp_model_dir)
 
     # Extract important results from stdout instead of printing everything
     logger.info("--- lm_eval Results Summary ---")
@@ -425,7 +426,36 @@ def main():
             in_results_section = False
     
     logger.info("--- End of Results Summary ---")
-    
+
+    # Custom GSM8K accuracy evaluation
+    logger.info("--- Running custom GSM8K accuracy evaluation ---")
+    # Path where samples*.jsonl is written by lm-eval (with temp_model_dir as subdir, and __tmp__ prefix)
+    harness_output_dir = os.path.join(
+        args.output_dir,
+        f"gsm8k-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}",
+        f"__tmp__{os.path.basename(temp_model_dir)}"
+    )
+    # Find the first jsonl file that starts with 'samples' in the output dir
+    samples_path = None
+    for fname in os.listdir(harness_output_dir):
+        if fname.startswith("samples") and fname.endswith(".jsonl"):
+            samples_path = os.path.join(harness_output_dir, fname)
+            break
+    if not samples_path:
+        logger.error(f"No samples*.jsonl file found in {harness_output_dir}")
+        custom_acc_path = None
+    else:
+        custom_acc_path = os.path.join(harness_output_dir, "custom_accuracy.txt")
+    try:
+        if samples_path:
+            from IG.utils.eval_gsm8k_custom import evaluate_samples
+            acc = evaluate_samples(samples_path, custom_acc_path)
+            logger.info(f"Custom GSM8K accuracy: {acc:.4f} (written to {custom_acc_path})")
+        else:
+            logger.error("Custom GSM8K accuracy evaluation skipped due to missing samples*.jsonl file.")
+    except Exception as e:
+        logger.error(f"Custom GSM8K accuracy evaluation failed: {e}")
+
     # Aggressive memory cleanup before exiting
     logger.info("***** Final memory cleanup *****")
     del model

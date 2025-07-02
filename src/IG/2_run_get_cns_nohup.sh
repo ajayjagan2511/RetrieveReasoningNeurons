@@ -41,6 +41,6 @@ gpu_id=0
 
 python src/IG/2_get_cns.py \
     --result_dir results/attribution/IG/gsm8k \
-    --cn_dir results/cn/IG/gsm8k \
+    --cn_dir results/cn/IG/gsm8k_clamped \
     --model_name qwen-2.5-14b-instruct \
     --dataset_name gsm8k

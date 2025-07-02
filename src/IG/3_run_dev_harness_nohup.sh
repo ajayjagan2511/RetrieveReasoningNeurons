@@ -53,30 +53,34 @@ model_name=qwen-2.5-14b-instruct
 echo "$model_path $model_name"
 
 # Define array of enhancement configurations
-declare -a enhance_metrics=(    
-    "1.25 2.25"
-    "1.25 2.5"
-    "1.5 1.25"
-    "1.5 1.5"
-    "1.5 1.75"
-    "1.5 2.0"
-    "1.5 2.25"
-    "1.5 2.5"
-    "1.75 1.25"
-    "1.75 1.5"
-    "1.75 1.75"
-    "1.75 2.0"
-    "1.75 2.25"
-    "1.75 2.5"
-    "2.0 1.25"
-    "2.0 1.75"
-    "2.0 2.25"
-    "2.25 1.25"
-    "2.25 1.5"
-    "2.25 1.75"
-    "2.25 2.0"
-    "2.25 2.25"
-    "2.25 2.5"
+# declare -a enhance_metrics=(    
+#     "1.25 2.25"
+#     "1.25 2.5"
+#     "1.5 1.25"
+#     "1.5 1.5"
+#     "1.5 1.75"
+#     "1.5 2.0"
+#     "1.5 2.25"
+#     "1.5 2.5"
+#     "1.75 1.25"
+#     "1.75 1.5"
+#     "1.75 1.75"
+#     "1.75 2.0"
+#     "1.75 2.25"
+#     "1.75 2.5"
+#     "2.0 1.25"
+#     "2.0 1.75"
+#     "2.0 2.25"
+#     "2.25 1.25"
+#     "2.25 1.5"
+#     "2.25 1.75"
+#     "2.25 2.0"
+#     "2.25 2.25"
+#     "2.25 2.5"
+# )
+
+declare -a enhance_metrics=(  
+    "2.25 2.5"    
 )
 
 for enhance_val in "${enhance_metrics[@]}"; do
@@ -94,8 +98,9 @@ for enhance_val in "${enhance_metrics[@]}"; do
         --max_seq_length 500 \
         --enhance_cn_num ${enhance_cn_num} \
         --enhance_strength ${enhance_strength} \
-        --max_new_tokens 384 \
+        --max_new_tokens 1024 \
         --batch_size 200 \
-        --no_of_samples 1300 \
-        --percentage
+        --no_of_samples 1319 \
+        --percentage \
+        --use_vllm
 done
