@@ -34,21 +34,14 @@ nvidia-smi
 # Use first argument as gpu_id, or default to 0 if not provided
 gpu_id=0
 
-model_path=meta-llama/Llama-2-7b-chat-hf
-model_name=llama-2-7b-chat
-
-# Grid search for model with enhanced neurons
-echo "$model_path $model_name"
 
 python src/AA/1_calculate_attribution.py \
-    --model_path meta-llama/Llama-2-7b-chat-hf \
-    --data_path data/gsm8k/gsm8k_with_cot.jsonl \
-    --model_name llama-2-7b-chat \
+    --model_path Qwen/Qwen2.5-14B-Instruct \
+    --data_path data/gsm8k/gsm8k_with_cot_full.jsonl \
+    --model_name qwen-2.5-14b-instruct \
     --dataset_name gsm8k \
     --output_dir results/attribution/AA/gsm8k \
-    --gpu_id 0 \
+    --gpu_id $gpu_id \
     --max_seq_length 128 \
-    --batch_size 500 \
-    --combine_method "avg" \
-    --max_new_tokens 128 \
+    --max_new_tokens 256 \
     --cn_dir results/cn/AA/gsm8k
