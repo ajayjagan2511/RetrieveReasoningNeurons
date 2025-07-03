@@ -14,6 +14,7 @@ import contextlib
 from tqdm import tqdm
 from transformers import AutoTokenizer, AutoModelForCausalLM, AutoConfig
 import torch.nn.functional as F
+from typing import List, Dict, Any
 
 # set logger
 logging.basicConfig(format='%(asctime)s - %(levelname)s - %(name)s -   %(message)s',
@@ -105,70 +106,209 @@ def convert_to_triplet_ig(ig_list, layer_start_idx=0):
     return ig_triplet
 
 
-def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_obj, args, model, tokenizer, device, arch_info):
-    if not answer_obj or not prompt_without_context or not prompt_with_context:
-        raise ValueError(f"Invalid input for example {idx}: empty prompt or answer")
-    if arch_info["tokenizer_needs_space"]:
-        tokens = tokenizer.tokenize(f" {answer_obj}")
-    else:
-        tokens = tokenizer.tokenize(answer_obj)
-    gold_label_ids = tokenizer.convert_tokens_to_ids(tokens)
-    if len(gold_label_ids) == 0:
-        raise ValueError(f"No tokens found in answer_obj for example {idx}")
-    wo_tokenized_inputs = tokenizer(prompt_without_context, return_tensors="pt")
-    wo_input_ids = wo_tokenized_inputs["input_ids"].to(device)
-    wo_attention_mask = wo_tokenized_inputs["attention_mask"].to(device)
-    w_tokenized_inputs = tokenizer(prompt_with_context, return_tensors="pt")
-    w_input_ids = w_tokenized_inputs["input_ids"].to(device)
-    w_attention_mask = w_tokenized_inputs["attention_mask"].to(device)
-    res_dict = {
-        'idx': idx,
-        'wo_all_ffn_activations': [],
-        'w_all_ffn_activations': [],
-        'all_attr_gold': [],
-    }
+def get_context_attr(batch_data, args, model, tokenizer, device, arch_info):
+    """
+    Process a batch of examples for context attribution calculation.
+    
+    Args:
+        batch_data: List of dicts with keys 'question', 'question_with_cot', and optionally 'idx'
+        args: Arguments object
+        model: The language model
+        tokenizer: The tokenizer
+        device: Device to run on
+        arch_info: Model architecture information
+    
+    Returns:
+        List of result dictionaries, one per example
+    """
+    if not batch_data:
+        return []
+    
+    # Step 1: Generate answers for the batch
+    prompts_with_context = [example["question_with_cot"].strip() for example in batch_data]
+    
+    # Tokenize all prompts in the batch for generation
+    batch_inputs = tokenizer(
+        prompts_with_context,
+        return_tensors="pt",
+        padding=True,
+        truncation=True,
+        max_length=2048 if args.max_seq_length is None else args.max_seq_length
+    ).to(device)
+    
+    # Generate answers for the batch
+    with torch.no_grad():
+        gen_ids = model.generate(
+            **batch_inputs,
+            max_new_tokens=args.max_new_tokens,
+            do_sample=True,
+            temperature=0.7,
+            top_p=0.9,
+            pad_token_id=tokenizer.eos_token_id
+        )
+    
+    # Extract generated answers
+    input_lens = [len(batch_inputs["input_ids"][i]) for i in range(len(prompts_with_context))]
+    generated_answers = []
+    
+    for i, input_len in enumerate(input_lens):
+        target_ids = gen_ids[i, input_len:]
+        answer = tokenizer.decode(target_ids, skip_special_tokens=True).strip()
+        if not answer:
+            answer = "."  # Default fallback
+        generated_answers.append(answer)
+    
+    # Step 2: Prepare batch data for parallel attribution calculation
     num_layers = get_num_hidden_layers(model, arch_info)
     layer_start = max(0, num_layers - args.num_layers_analyze)
     layer_end = num_layers
+    
+    # Prepare all prompts and tokenize for attribution
+    batch_prompts_wo = []  # without context
+    batch_prompts_w = []   # with context
+    batch_gold_label_ids = []
+    valid_examples = []
+    
+    for idx, (example, answer_obj) in enumerate(zip(batch_data, generated_answers)):
+        try:
+            example_idx = example.get('idx', idx)
+            prompt_without_context = example["question"].strip()
+            prompt_with_context = example["question_with_cot"].strip()
+            
+            # Append generated answer to both prompts for teacher-forcing
+            prompt_without_context_full = prompt_without_context + " " + answer_obj
+            prompt_with_context_full = prompt_with_context + " " + answer_obj
+            
+            if not answer_obj or not prompt_without_context_full or not prompt_with_context_full:
+                logger.warning(f"Skipping example {example_idx}: empty prompt or answer")
+                continue
+            
+            # Tokenize the answer for attribution calculation
+            if arch_info["tokenizer_needs_space"]:
+                tokens = tokenizer.tokenize(f" {answer_obj}")
+            else:
+                tokens = tokenizer.tokenize(answer_obj)
+            gold_label_ids = tokenizer.convert_tokens_to_ids(tokens)
+            if len(gold_label_ids) == 0:
+                logger.warning(f"Skipping example {example_idx}: no tokens found in answer")
+                continue
+            
+            batch_prompts_wo.append(prompt_without_context_full)
+            batch_prompts_w.append(prompt_with_context_full)
+            batch_gold_label_ids.append(gold_label_ids)
+            valid_examples.append((idx, example, answer_obj, prompt_with_context, prompt_without_context))
+            
+        except Exception as e:
+            logger.error(f"Error preparing example {example.get('idx', idx)}: {str(e)}")
+            continue
+    
+    if not valid_examples:
+        return []
+    
+    # Tokenize all prompts for attribution in batches
+    wo_batch_inputs = tokenizer(
+        batch_prompts_wo,
+        return_tensors="pt",
+        padding=True,
+        truncation=True,
+        max_length=2048 if args.max_seq_length is None else args.max_seq_length
+    ).to(device)
+    
+    w_batch_inputs = tokenizer(
+        batch_prompts_w,
+        return_tensors="pt",
+        padding=True,
+        truncation=True,
+        max_length=2048 if args.max_seq_length is None else args.max_seq_length
+    ).to(device)
+    
+    # Step 3: Process each layer with batched forward passes
+    results = []
+    batch_size = len(valid_examples)
+    
+    # Initialize result dictionaries for each valid example
+    for i, (idx, example, answer_obj, prompt_with_context, prompt_without_context) in enumerate(valid_examples):
+        results.append({
+            'res_dict': {
+                'idx': example.get('idx', idx),
+                'wo_all_ffn_activations': [],
+                'w_all_ffn_activations': [],
+                'all_attr_gold': [],
+            },
+            'example': example,
+            'answer': answer_obj,
+            'prompt_with_context': prompt_with_context,
+            'prompt_without_context': prompt_without_context
+        })
+    
+    # Process each layer with parallel forward passes
     for tgt_layer in range(layer_start, layer_end):
-        wo_ffn_activations_dict = dict()
-        def wo_forward_hook_fn(module, inp, outp):
-            wo_ffn_activations_dict['input'] = inp[0]
-        w_ffn_activations_dict = dict()
-        def w_forward_hook_fn(module, inp, outp):
-            w_ffn_activations_dict['input'] = inp[0]
-        wo_hook = get_mlp_layer(model, arch_info, tgt_layer).register_forward_hook(wo_forward_hook_fn)
+        # Storage for batch activations
+        wo_batch_activations_dict = {'activations': None}
+        w_batch_activations_dict = {'activations': None}
+        
+        def wo_batch_hook_fn(module, inp, outp):
+            wo_batch_activations_dict['activations'] = inp[0]  # (batch_size, seq_len, hidden_dim)
+        
+        def w_batch_hook_fn(module, inp, outp):
+            w_batch_activations_dict['activations'] = inp[0]  # (batch_size, seq_len, hidden_dim)
+        
+        # Forward pass for batch without context
+        wo_hook = get_mlp_layer(model, arch_info, tgt_layer).register_forward_hook(wo_batch_hook_fn)
         with torch.no_grad():
-            wo_outputs = model(input_ids=wo_input_ids, attention_mask=wo_attention_mask)
-        wo_ffn_activations = wo_ffn_activations_dict['input']
-        w_hook = get_mlp_layer(model, arch_info, tgt_layer).register_forward_hook(w_forward_hook_fn)
-        with torch.no_grad():
-            w_outputs = model(input_ids=w_input_ids, attention_mask=w_attention_mask)
-        w_ffn_activations = w_ffn_activations_dict['input']
-        wo_seq_activ = wo_ffn_activations.squeeze(0)
-        w_seq_activ  = w_ffn_activations.squeeze(0)
-        wo_seq_len = wo_seq_activ.shape[0]
-        w_seq_len = w_seq_activ.shape[0]
-        if wo_seq_len < len(gold_label_ids) or w_seq_len < len(gold_label_ids):
-            raise ValueError(f"Example {idx}: Generated tokens ({len(gold_label_ids)}) longer than sequence length ({min(wo_seq_len, w_seq_len)})")
-        gen_start_wo = wo_seq_len - len(gold_label_ids)
-        gen_start_w = w_seq_len - len(gold_label_ids)
+            wo_batch_outputs = model(input_ids=wo_batch_inputs["input_ids"], 
+                                   attention_mask=wo_batch_inputs["attention_mask"])
+        wo_batch_activations = wo_batch_activations_dict['activations']
         wo_hook.remove()
+        
+        # Forward pass for batch with context
+        w_hook = get_mlp_layer(model, arch_info, tgt_layer).register_forward_hook(w_batch_hook_fn)
+        with torch.no_grad():
+            w_batch_outputs = model(input_ids=w_batch_inputs["input_ids"], 
+                                  attention_mask=w_batch_inputs["attention_mask"])
+        w_batch_activations = w_batch_activations_dict['activations']
         w_hook.remove()
-        gold_accum = torch.zeros_like(wo_seq_activ[-1]).unsqueeze(0)
-        for tok_idx, token_id in enumerate(gold_label_ids):
-            wo_tok = wo_seq_activ[gen_start_wo + tok_idx].unsqueeze(0)
-            w_tok  = w_seq_activ[gen_start_w  + tok_idx].unsqueeze(0)
-            gold_accum += w_tok - wo_tok
-        if args.combine_method == "avg":
-            gold_accum /= len(gold_label_ids)
-        res_dict['wo_all_ffn_activations'].append(
-            wo_seq_activ[-1].tolist())
-        res_dict['w_all_ffn_activations'].append(
-            w_seq_activ[-1].tolist())
-        res_dict['all_attr_gold'].append(
-            gold_accum.squeeze(0).tolist())
-    return res_dict
+        
+        # Process each example in the batch
+        for i, (gold_label_ids, result) in enumerate(zip(batch_gold_label_ids, results)):
+            try:
+                wo_seq_activ = wo_batch_activations[i]  # (seq_len, hidden_dim)
+                w_seq_activ = w_batch_activations[i]    # (seq_len, hidden_dim)
+                
+                wo_seq_len = wo_seq_activ.shape[0]
+                w_seq_len = w_seq_activ.shape[0]
+                
+                if wo_seq_len < len(gold_label_ids) or w_seq_len < len(gold_label_ids):
+                    logger.warning(f"Example {result['res_dict']['idx']}: Generated tokens ({len(gold_label_ids)}) longer than sequence length ({min(wo_seq_len, w_seq_len)})")
+                    continue
+                
+                gen_start_wo = wo_seq_len - len(gold_label_ids)
+                gen_start_w = w_seq_len - len(gold_label_ids)
+                
+                gold_accum = torch.zeros_like(wo_seq_activ[-1]).unsqueeze(0)
+                for tok_idx, token_id in enumerate(gold_label_ids):
+                    wo_tok = wo_seq_activ[gen_start_wo + tok_idx].unsqueeze(0)
+                    w_tok = w_seq_activ[gen_start_w + tok_idx].unsqueeze(0)
+                    gold_accum += w_tok - wo_tok
+                if args.combine_method == "avg":
+                    gold_accum /= len(gold_label_ids)
+                
+                result['res_dict']['wo_all_ffn_activations'].append(wo_seq_activ[-1].tolist())
+                result['res_dict']['w_all_ffn_activations'].append(w_seq_activ[-1].tolist())
+                result['res_dict']['all_attr_gold'].append(gold_accum.squeeze(0).tolist())
+                
+            except Exception as e:
+                logger.error(f"Error processing example {result['res_dict']['idx']} in layer {tgt_layer}: {str(e)}")
+                continue
+    
+    return results
+
+
+def get_gpu_memory_usage():
+    """Get current GPU memory usage for monitoring."""
+    if torch.cuda.is_available():
+        return torch.cuda.memory_allocated() / 1024**3  # GB
+    return 0
 
 
 def main():
@@ -234,6 +374,10 @@ def main():
                     default=8,
                     type=int,
                     help="Number of layers to analyze from the end.")
+    parser.add_argument("--batch_size",
+                    default=4,
+                    type=int,
+                    help="Batch size for processing examples concurrently.")
 
     args = parser.parse_args()
     if args.no_cuda or not torch.cuda.is_available():
@@ -274,77 +418,62 @@ def main():
     # Initialize dictionary to accumulate attributions for averaging
     cumulative_attrs = {}  # {(layer, neuron): [sum_attribution, count]}
     
-
-    
     # Open output file for generated answers
     with open(os.path.join(args.output_dir, 'generated_answers.jsonl'), 'a', encoding='utf-8') as gen_fw:
         
         all_res_dicts = []  # Initialize list to accumulate all res_dicts
-        for idx, example in enumerate(tqdm(data)):
+        
+        # Process data in batches
+        for batch_start in tqdm(range(0, len(data), args.batch_size), desc="Processing batches"):
+            batch_end = min(batch_start + args.batch_size, len(data))
+            batch_data = data[batch_start:batch_end]
             
-            prompt_with_context = example["question_with_cot"].strip()
-            prompt_without_context = example["question"].strip()
-
-            #ask the model to generate full CoT answer
-            with torch.no_grad():                          
-                inputs = tokenizer(prompt_with_context,
-                                    return_tensors="pt").to(device)
-                gen_ids = model.generate(
-                    **inputs,
-                    max_new_tokens=args.max_new_tokens,
-                    do_sample=True,
-                    temperature=0.7,
-                    top_p=0.9,
-                    pad_token_id=tokenizer.eos_token_id
-                )
-            target_ids = gen_ids[0, inputs["input_ids"].size(1):]
-            answer_obj = tokenizer.decode(target_ids,
-                                            skip_special_tokens=True).strip()
+            # Monitor GPU memory
+            if torch.cuda.is_available() and batch_start > 0:
+                gpu_usage = get_gpu_memory_usage()
+                if batch_start % (args.batch_size * 10) == 0:
+                    print(f"GPU Memory: {gpu_usage:.2f}GB")
             
-            # Check if generated answer is empty
-            if not answer_obj:
-                print(f"Warning: Empty generated answer for example {idx}. Using a default token.")
-                answer_obj = "."  # Use simple default token
-
-            #  append generated answer to both prompts for teacher-forcing
-            prompt_with_context_full   = prompt_with_context + " " + answer_obj
-            prompt_without_context_full = prompt_without_context + " " + answer_obj                    # Get context attribution with error handling
-
-            res_dict = get_context_attr(idx, prompt_without_context_full, prompt_with_context_full, 
-                                        answer_obj, args, model, tokenizer, device, arch_info)
+            # Process the batch using the updated get_context_attr function
+            batch_results = get_context_attr(batch_data, args, model, tokenizer, device, arch_info)
             
-            # Store the res_dict for this example
-            all_res_dicts.append(res_dict)
-            
-            # Process attributions for averaging
+            # Process and write results
             layer_start = max(0, num_layers - args.num_layers_analyze)
-            attribution_triplets = convert_to_triplet_ig(res_dict["all_attr_gold"], layer_start)
             
-            # Accumulate attributions for averaging later
-            for layer_idx, neuron_idx, attr_value in attribution_triplets:
-                neuron_key = (layer_idx, neuron_idx)
-                if neuron_key not in cumulative_attrs:
-                    cumulative_attrs[neuron_key] = [attr_value, 1]
-                else:
-                    cumulative_attrs[neuron_key][0] += attr_value
-                    cumulative_attrs[neuron_key][1] += 1
-            
-            count += 1
-            
-            # Save generated answer directly to the already-open file
-            json.dump({
-                'idx': idx,
-                'prompt_with_context': prompt_with_context,
-                'prompt_without_context': prompt_without_context,
-                'generated_answer': answer_obj
-            }, gen_fw)
-            gen_fw.write('\n')
+            for result in batch_results:
+                res_dict = result['res_dict']
                 
-
+                # Write generated answer
+                json.dump({
+                    'idx': res_dict['idx'],
+                    'prompt_with_context': result['prompt_with_context'],
+                    'prompt_without_context': result['prompt_without_context'],
+                    'generated_answer': result['answer']
+                }, gen_fw)
+                gen_fw.write('\n')
                 
-            # Clear cache every 5 examples to balance speed and memory
-            if idx % 5 == 0:
-                torch.cuda.empty_cache()
+                # Update cumulative attributions
+                attribution_triplets = convert_to_triplet_ig(res_dict["all_attr_gold"], layer_start)
+                
+                for layer_idx, neuron_idx, attr_value in attribution_triplets:
+                    neuron_key = (layer_idx, neuron_idx)
+                    if neuron_key not in cumulative_attrs:
+                        cumulative_attrs[neuron_key] = [attr_value, 1]
+                    else:
+                        cumulative_attrs[neuron_key][0] += attr_value
+                        cumulative_attrs[neuron_key][1] += 1
+                
+                # Store res_dict for PCA later
+                all_res_dicts.append(res_dict)
+            
+            count += len(batch_results)
+            
+            # Clear cache every batch
+            torch.cuda.empty_cache()
+            
+            # Optional: Print progress
+            if batch_start % (args.batch_size * 5) == 0:
+                print(f"Processed {count}/{len(data)} examples so far...")
 
         
     print(f"Processed {count}/{len(data)} examples successfully")
@@ -402,7 +531,15 @@ def main():
     toc = time.perf_counter()
     time_str = f"***** Costing time: {toc - tic:0.4f} seconds *****"
     print(time_str)
-    json.dump(time_str, open(os.path.join(args.output_dir, output_prefix + '.time.json'), 'w'))
+    print(f"***** Batch processing summary *****")
+    print(f"Batch size: {args.batch_size}")
+    print(f"Average time per example: {(toc - tic) / len(data):.4f} seconds")
+    json.dump({
+        "total_time": toc - tic,
+        "time_str": time_str,
+        "batch_size": args.batch_size,
+        "avg_time_per_example": (toc - tic) / len(data)
+    }, open(os.path.join(args.output_dir, output_prefix + '.time.json'), 'w'), indent=2)
 
 
 if __name__ == "__main__":

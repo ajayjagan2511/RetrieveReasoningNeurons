@@ -62,7 +62,7 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
     w_input_ids = w_tokenized_inputs["input_ids"].to(device)
     w_attention_mask = w_tokenized_inputs["attention_mask"].to(device)
     
-    # CRITICAL FIX: Use actual token IDs from the sequence, not from re-tokenizing
+    # Use actual token IDs from the sequence, not from re-tokenizing
     gen_start_w_temp = w_input_ids.shape[1] - len(gold_label_ids)
     actual_gold_label_ids = w_input_ids[0, gen_start_w_temp:].tolist()
     
@@ -152,7 +152,7 @@ def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_ob
                 batched_ids   = w_input_ids.repeat(args.batch_size_per_inference, 1)
                 batched_mask  = w_attention_mask.repeat(args.batch_size_per_inference, 1)
 
-                # CRITICAL FIX: Position should be where we PREDICT the token, not where it appears
+                # Position should be where we PREDICT the token, not where it appears
                 pos_idx = gen_start_w + tok_idx - 1  # Position to predict the current token
                 
                 # Validate position

@@ -49,13 +49,33 @@ def extract_data_from_directory(input_dir: str) -> List[Dict[str, Any]]:
                             try:
                                 with open(file_path, 'r', encoding='utf-8') as json_file:
                                     data = json.load(json_file)
-                                    # Navigate the nested dictionary to get the required value.
-                                    exact_match_value = data['results']['gsm8k']['exact_match,flexible-extract']
-                                    results.append({
+                                    # Navigate the nested dictionary to get the required values.
+                                    results_dict = {
                                         'percentage_of_neurons': percentage_of_neurons,
                                         'enhancement_rate': enhancement_rate,
-                                        'exact_match_flexible-extract': exact_match_value
-                                    })
+                                        'exact_match_flexible-extract': data['results']['gsm8k'].get('exact_match,flexible-extract', None),
+                                        'exact_match_strict-match': data['results']['gsm8k'].get('exact_match,strict-match', None)
+                                    }
+                                    # Look for a .txt file in the same directory as the JSON file
+                                    custom_accuracy = None
+                                    for f in os.listdir(sub_root):
+                                        if f.endswith('.txt'):
+                                            txt_path = os.path.join(sub_root, f)
+                                            try:
+                                                with open(txt_path, 'r', encoding='utf-8') as txt_file:
+                                                    for line in txt_file:
+                                                        line = line.strip()
+                                                        if line.startswith('accuracy:'):
+                                                            try:
+                                                                custom_accuracy = float(line.split('accuracy:')[1].strip())
+                                                                break
+                                                            except ValueError:
+                                                                continue
+                                            except Exception as e:
+                                                print(f"Warning: Could not read custom accuracy from '{txt_path}'. Skipping. Error: {e}")
+                                            break  # Only use the first .txt file found
+                                    results_dict['custom_accuracy'] = custom_accuracy
+                                    results.append(results_dict)
                             except (KeyError, TypeError) as e:
                                 print(f"Warning: Could not find expected key in '{file_path}'. Skipping. Error: {e}")
                             except json.JSONDecodeError:
@@ -104,7 +124,9 @@ def main():
             for item in extracted_data:
                 f.write(f"Percentage of Neurons: {item['percentage_of_neurons']}, "
                         f"Enhancement Rate: {item['enhancement_rate']}, "
-                        f"Accuracy: {item['exact_match_flexible-extract']}\n")
+                        f"Accuracy (flexible-extract): {item['exact_match_flexible-extract']}, "
+                        f"Accuracy (strict-match): {item['exact_match_strict-match']}, "
+                        f"Custom Accuracy: {item['custom_accuracy']}\n")
 
         print(f"\nResults successfully saved to {output_file_path}")
 

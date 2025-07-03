@@ -225,6 +225,10 @@ def main():
                         default=False,
                         action='store_true',
                         help="Set this flag to use vLLM for inference (faster, but requires vllm package)")
+    parser.add_argument("--task",
+                        default="gsm8k",
+                        type=str,
+                        help="Task name for evaluation (e.g., gsm8k, gsm_plus)")
 
     args = parser.parse_args()
 
@@ -345,11 +349,12 @@ def main():
         env["TF_CPP_MIN_LOG_LEVEL"] = "2"
         
         # Patch the task YAML for vLLM to set max_tokens before evaluation
-        gsm8k_yaml = "/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm8k/gsm8k.yaml"
+        # Dynamically set YAML path based on task
+        task_yaml = f"/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/{args.task}/{args.task}.yaml"
         if args.use_vllm:
             import yaml
             # Read YAML
-            with open(gsm8k_yaml, 'r') as f:
+            with open(task_yaml, 'r') as f:
                 data = yaml.safe_load(f)
             # Remove max_tokens from root if present
             if 'max_tokens' in data:
@@ -360,20 +365,21 @@ def main():
             # Set max_tokens only inside generation_kwargs
             data['generation_kwargs']['max_tokens'] = args.max_new_tokens
             # Write YAML back
-            with open(gsm8k_yaml, 'w') as f:
+            with open(task_yaml, 'w') as f:
                 yaml.dump(data, f, default_flow_style=False, sort_keys=False)
-            logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {gsm8k_yaml} (removed root max_tokens if present)")
+            logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (removed root max_tokens if present)")
         
         # Construct the command-line arguments for the harness
+        output_prefix = f"{args.task}-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}"
         command = [
             "lm_eval",
             "--model", "vllm" if args.use_vllm else "hf",
             # For vLLM, do NOT pass max_tokens/max_new_tokens in model_args
             "--model_args", f"pretrained={temp_model_dir},dtype=float16,tensor_parallel_size=1" if args.use_vllm else get_harness_model_args(temp_model_dir, arch_info, args),
-            "--tasks", "gsm8k",
+            "--tasks", args.task,
             "--num_fewshot", "1",
             "--limit", str(args.no_of_samples),
-            "--output_path", os.path.join(args.output_dir, f"gsm8k-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}"),
+            "--output_path", os.path.join(args.output_dir, output_prefix),
             "--log_samples",
             "--device", str(device),
             "--batch_size", str(args.batch_size),
@@ -417,7 +423,7 @@ def main():
     results_lines = []
     in_results_section = False
     for line in subprocess_result.stdout.split('\n'):
-        if "Results for gsm8k" in line:
+        if f"Results for {args.task}" in line:
             in_results_section = True
         if in_results_section:
             results_lines.append(line)
@@ -427,15 +433,13 @@ def main():
     
     logger.info("--- End of Results Summary ---")
 
-    # Custom GSM8K accuracy evaluation
-    logger.info("--- Running custom GSM8K accuracy evaluation ---")
-    # Path where samples*.jsonl is written by lm-eval (with temp_model_dir as subdir, and __tmp__ prefix)
+    # Custom accuracy evaluation (task-specific)
+    logger.info(f"--- Running custom {args.task} accuracy evaluation ---")
     harness_output_dir = os.path.join(
         args.output_dir,
-        f"gsm8k-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}",
+        output_prefix,
         f"__tmp__{os.path.basename(temp_model_dir)}"
     )
-    # Find the first jsonl file that starts with 'samples' in the output dir
     samples_path = None
     for fname in os.listdir(harness_output_dir):
         if fname.startswith("samples") and fname.endswith(".jsonl"):
@@ -448,13 +452,18 @@ def main():
         custom_acc_path = os.path.join(harness_output_dir, "custom_accuracy.txt")
     try:
         if samples_path:
-            from IG.utils.eval_gsm8k_custom import evaluate_samples
+            if args.task == "gsm8k":
+                from IG.utils.eval_gsm8k_custom import evaluate_samples
+            elif args.task == "gsm_plus":
+                from IG.utils.eval_gsm8k_custom import evaluate_samples
+            else:
+                raise NotImplementedError(f"No custom accuracy evaluator for task {args.task}")
             acc = evaluate_samples(samples_path, custom_acc_path)
-            logger.info(f"Custom GSM8K accuracy: {acc:.4f} (written to {custom_acc_path})")
+            logger.info(f"Custom {args.task} accuracy: {acc:.4f} (written to {custom_acc_path})")
         else:
-            logger.error("Custom GSM8K accuracy evaluation skipped due to missing samples*.jsonl file.")
+            logger.error(f"Custom {args.task} accuracy evaluation skipped due to missing samples*.jsonl file.")
     except Exception as e:
-        logger.error(f"Custom GSM8K accuracy evaluation failed: {e}")
+        logger.error(f"Custom {args.task} accuracy evaluation failed: {e}")
 
     # Aggressive memory cleanup before exiting
     logger.info("***** Final memory cleanup *****")

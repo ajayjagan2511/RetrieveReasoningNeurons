@@ -42,6 +42,8 @@ python src/AA/1_calculate_attribution.py \
     --dataset_name gsm8k \
     --output_dir results/attribution/AA/gsm8k \
     --gpu_id $gpu_id \
-    --max_seq_length 128 \
-    --max_new_tokens 256 \
-    --cn_dir results/cn/AA/gsm8k
+    --max_seq_length 384 \
+    --max_new_tokens 128 \
+    --cn_dir results/cn/AA/gsm8k \
+    --batch_size 100 \
+    --num_layers_analyze 8
