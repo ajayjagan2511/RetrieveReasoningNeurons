@@ -359,7 +359,7 @@ def main():
                         default=42,
                         help="random seed for initialization")
 
-    parser.add_argument("--combine_method",             # <-- keep internal name
+    parser.add_argument("--combine_method",         
                         default="avg",
                         choices=["sum", "avg"])
     parser.add_argument("--max_new_tokens",
@@ -508,13 +508,8 @@ def main():
     
     print(f"Saved all neuron attributions in {avg_output_path}")
 
-    # Save activations for PCA (average activations per example, per layer, for both context types)
-    # --- Begin new code for PCA activations ---
     activations_for_pca = {"with_context": [], "without_context": []}
     for res_dict in all_res_dicts:
-        # Each res_dict contains lists: w_all_ffn_activations and wo_all_ffn_activations, one per layer
-        # Each is a list of [hidden_dim] (last token of each layer)
-        # Save as flat vector per example per context (concatenate all layers)
         w_concat = []
         wo_concat = []
         for w_activ, wo_activ in zip(res_dict["w_all_ffn_activations"], res_dict["wo_all_ffn_activations"]):
@@ -526,7 +521,6 @@ def main():
     with open(pca_path, 'w') as f:
         json.dump(activations_for_pca, f, indent=2)
     print(f"Saved activations for PCA in {pca_path}")
-    # --- End new code for PCA activations ---
 
     toc = time.perf_counter()
     time_str = f"***** Costing time: {toc - tic:0.4f} seconds *****"
