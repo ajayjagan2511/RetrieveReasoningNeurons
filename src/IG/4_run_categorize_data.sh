@@ -17,7 +17,7 @@
 # export https_proxy=http://10.73.132.63:8080
 
 PROJECT_DIR="/home/ajayjagan2511/retrieve_COT_neurons"
-TARGET_GPU_ID="3"
+TARGET_GPU_ID="1"
 cd $PROJECT_DIR
 export PYTHONPATH="${PROJECT_DIR}:${PYTHONPATH}"
 
@@ -55,9 +55,9 @@ echo "$model_path $model_name"
 
 python src/IG/4_categorize_data.py \
     --model_path Qwen/Qwen2.5-14B-Instruct \
-    --input_path data/gsm8k/gsm8k_with_cot.jsonl \
+    --input_path data/gsm8k/gsm8k_with_cot_full.jsonl \
     --model_name qwen-2.5-14b-instruct \
-    --dataset_name gsm8k \
+    --dataset gsm8k \
     --output_dir data/gsm8k \
     --max_seq_length 256 \
     --batch_size 10 \

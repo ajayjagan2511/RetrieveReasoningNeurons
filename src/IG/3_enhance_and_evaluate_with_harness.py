@@ -209,7 +209,7 @@ def main():
                         type=int,
                         help="The maximum number of new tokens to generate (must be less than max context window)")
     parser.add_argument("--no_of_samples",
-                        default=20,
+                        default=0,
                         type=int,
                         help="The number of samples to generate for evaluation")
     parser.add_argument("--batch_size",
@@ -251,14 +251,12 @@ def main():
     if n_gpu > 0:
         torch.cuda.manual_seed_all(args.seed)
         
-    # No need to limit max_new_tokens since we'll set the correct max_length below
 
     os.makedirs(args.output_dir, exist_ok=True)
     os.makedirs(args.metric_dir, exist_ok=True)
 
 
     # ========================== load model and tokenizer ===============================
-    # Remove standalone vLLM inference block. Instead, use vLLM as backend for lm-evaluation-harness if requested.
     # Clear CUDA before loading model
     logger.info("***** Clearing CUDA cache before model loading *****")
     torch.cuda.empty_cache()
@@ -266,7 +264,7 @@ def main():
     # Optimize config loading
     logger.info(f"Loading model from {args.model_path}")
     
-    # Load tokenizer first (smaller memory footprint)
+    # Load tokenizer
     tokenizer = AutoTokenizer.from_pretrained(
         args.model_path,
         use_fast=True,  # Use fast tokenizer for better performance
@@ -275,13 +273,13 @@ def main():
     # Setup tokenizer with model-specific configurations
     tokenizer = setup_tokenizer_for_model(tokenizer, args.model_name)
     
-    # Optimize model loading with torch.cuda.amp for mixed precision
+    # Mixed precision
     with torch.cuda.amp.autocast():
         model = AutoModelForCausalLM.from_pretrained(
             args.model_path,
             use_cache=True,
             low_cpu_mem_usage=True,
-            torch_dtype=torch.float16,  # Use fp16 for faster computation
+            torch_dtype=torch.float16,  
             device_map=device,
         )
     
@@ -301,7 +299,7 @@ def main():
     # calculate and enhance context neurons with performance optimizations
     if args.enhance_strength != 1.0:
         logger.info(f'Evaluating enhanced model with strength {args.enhance_strength}...')
-        # Use torch.cuda.amp for mixed precision during enhancement
+        # Mixed precision
         with torch.cuda.amp.autocast():
             model, cns = enhance_neurons(args=args, model=model)
         
@@ -314,13 +312,12 @@ def main():
 
     logger.info("***** Running evaluation on GSM8K using lm-evaluation-harness *****")
     
-    # Set environment variables properly to avoid warnings
-    # HF_HOME is the recommended replacement for TRANSFORMERS_CACHE
+    # HF_HOME is the recommended replacement for TRANSFORMERS_CACHE to avoid warnings
     os.environ["HF_HOME"] = os.environ.get("HF_HOME", os.path.expanduser("~/.cache/huggingface"))
     if "TRANSFORMERS_CACHE" in os.environ:
         logger.info("Note: TRANSFORMERS_CACHE is deprecated and will be removed in v5 of Transformers. Using HF_HOME instead.")
     
-    # Use a context manager for temporary directory with cleanup
+    # Context manager for temporary directory with cleanup
     with tempfile.TemporaryDirectory() as temp_model_dir:
         logger.info(f"Saving model to temporary directory: {temp_model_dir}")
         try:
@@ -350,40 +347,80 @@ def main():
         
         # Patch the task YAML for vLLM to set max_tokens before evaluation
         # Dynamically set YAML path based on task
-        task_yaml = f"/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/{args.task}/{args.task}.yaml"
-        if args.use_vllm:
-            import yaml
-            # Read YAML
-            with open(task_yaml, 'r') as f:
-                data = yaml.safe_load(f)
-            # Remove max_tokens from root if present
-            if 'max_tokens' in data:
-                del data['max_tokens']
-            # Ensure generation_kwargs exists
-            if 'generation_kwargs' not in data or data['generation_kwargs'] is None:
-                data['generation_kwargs'] = {}
-            # Set max_tokens only inside generation_kwargs
-            data['generation_kwargs']['max_tokens'] = args.max_new_tokens
-            # Write YAML back
-            with open(task_yaml, 'w') as f:
-                yaml.dump(data, f, default_flow_style=False, sort_keys=False)
-            logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (removed root max_tokens if present)")
+        if args.task == "minerva_math_algebra":
+            task_yaml = "/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/minerva_math/minerva_math_algebra.yaml"
+            # Custom patch for minerva_math_algebra: directly update max_tokens in generation_kwargs as text
+            if args.use_vllm:
+                # Read YAML as text
+                with open(task_yaml, 'r') as f:
+                    lines = f.readlines()
+                new_lines = []
+                in_gen_kwargs = False
+                gen_kwargs_indent = None
+                max_tokens_set = False
+                for line in lines:
+                    if line.strip().startswith('generation_kwargs:'):
+                        in_gen_kwargs = True
+                        gen_kwargs_indent = len(line) - len(line.lstrip())
+                        new_lines.append(line)
+                        continue
+                    if in_gen_kwargs:
+                        # Check for next top-level key
+                        if len(line.strip()) > 0 and (len(line) - len(line.lstrip())) <= gen_kwargs_indent and not line.strip().startswith('-'):
+                            # End of generation_kwargs block
+                            if not max_tokens_set:
+                                new_lines.append(' ' * (gen_kwargs_indent + 2) + f"max_tokens: {args.max_new_tokens}\n")
+                                max_tokens_set = True
+                            in_gen_kwargs = False
+                    if in_gen_kwargs and line.strip().startswith('max_tokens:'):
+                        # Replace existing max_tokens
+                        new_lines.append(' ' * (gen_kwargs_indent + 2) + f"max_tokens: {args.max_new_tokens}\n")
+                        max_tokens_set = True
+                        continue
+                    new_lines.append(line)
+                # If generation_kwargs is at the end and max_tokens not set
+                if in_gen_kwargs and not max_tokens_set:
+                    new_lines.append(' ' * (gen_kwargs_indent + 2) + f"max_tokens: {args.max_new_tokens}\n")
+                with open(task_yaml, 'w') as f:
+                    f.writelines(new_lines)
+                logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (text-patched for custom YAML)")
+        else:
+            task_yaml = f"/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/{args.task}/{args.task}.yaml"
+            if args.use_vllm:
+                import yaml
+                # Read YAML
+                with open(task_yaml, 'r') as f:
+                    data = yaml.safe_load(f)
+                # Remove max_tokens from root if present
+                if 'max_tokens' in data:
+                    del data['max_tokens']
+                # Ensure generation_kwargs exists
+                if 'generation_kwargs' not in data or data['generation_kwargs'] is None:
+                    data['generation_kwargs'] = {}
+                # Set max_tokens only inside generation_kwargs
+                data['generation_kwargs']['max_tokens'] = args.max_new_tokens
+                # Write YAML back
+                with open(task_yaml, 'w') as f:
+                    yaml.dump(data, f, default_flow_style=False, sort_keys=False)
+                logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (removed root max_tokens if present)")
         
         # Construct the command-line arguments for the harness
         output_prefix = f"{args.task}-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}"
         command = [
             "lm_eval",
             "--model", "vllm" if args.use_vllm else "hf",
-            # For vLLM, do NOT pass max_tokens/max_new_tokens in model_args
             "--model_args", f"pretrained={temp_model_dir},dtype=float16,tensor_parallel_size=1" if args.use_vllm else get_harness_model_args(temp_model_dir, arch_info, args),
             "--tasks", args.task,
             "--num_fewshot", "1",
-            "--limit", str(args.no_of_samples),
+        ]
+        if args.no_of_samples != 0:
+            command.extend(["--limit", str(args.no_of_samples)])
+        command.extend([
             "--output_path", os.path.join(args.output_dir, output_prefix),
             "--log_samples",
             "--device", str(device),
             "--batch_size", str(args.batch_size),
-        ]
+        ])
         if args.use_vllm:
             logger.warning("vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.")
         else:

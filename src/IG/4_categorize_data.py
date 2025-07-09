@@ -10,26 +10,45 @@ def extract_number_from_response(response):
     # Cutoff at special tokens/phrases
     cutoffs = ["Verification:", "Question:"]
     cutoff_response = response
+    min_idx = len(cutoff_response)
     for cutoff in cutoffs:
-        idx = cutoff_response.lower().rfind(cutoff.lower())
+        idx = cutoff_response.lower().find(cutoff.lower())
+        if idx != -1 and idx < min_idx:
+            min_idx = idx
+    filtered = cutoff_response[:min_idx].strip()
+    # Now handle ' answer: ' and ' answer is ' as cutoffs before next space or newline
+    for phrase in [" answer: ", " answer is "]:
+        idx = filtered.lower().find(phrase)
         if idx != -1:
-            cutoff_response = cutoff_response[:idx]
-    # Special handling for ' answer: ' and ' answer is '
-    for key in [" answer: ", " answer is "]:
-        idx = cutoff_response.lower().rfind(key)
-        if idx != -1:
-            # Find the next space after the key
-            start = idx + len(key)
-            next_space = cutoff_response.find(" ", start)
-            if next_space != -1:
-                cutoff_response = cutoff_response[:next_space]
+            start = idx + len(phrase)
+            before = filtered[:start]
+            after = filtered[start:]
+            # Find the first space or newline after the phrase
+            space_idx = after.find(' ')
+            newline_idx = after.find('\n')
+            # Find the earliest cutoff (space or newline, if either exists)
+            cut_idx = -1
+            if space_idx == -1 and newline_idx == -1:
+                cut_idx = -1
+            elif space_idx == -1:
+                cut_idx = newline_idx
+            elif newline_idx == -1:
+                cut_idx = space_idx
             else:
-                cutoff_response = cutoff_response[:]
-    # Find all numbers (including decimals, negatives)
-    numbers = re.findall(r"[-+]?[0-9]*\.?[0-9]+", cutoff_response)
-    if numbers:
-        return cutoff_response, float(numbers[-1])
-    return cutoff_response, None
+                cut_idx = min(space_idx, newline_idx)
+            if cut_idx == -1:
+                filtered = before + after.strip()
+            else:
+                filtered = before + after[:cut_idx].strip()
+            break  # Only apply the first such phrase found
+    # Extract the last occurring number (float or int)
+    matches = list(re.finditer(r"[-+]?[0-9]*\.?[0-9]+", filtered))
+    if matches:
+        try:
+            return filtered, float(matches[-1].group(0))
+        except Exception:
+            return filtered, None
+    return filtered, None
 
 def is_correct(pred, gt):
     try:
@@ -114,12 +133,13 @@ def main():
             gt = gt_list[i]
             pred_plain = preds_plain[i]
             pred_cot = preds_cot[i]
-            output_plain = outputs_plain[i]
-            output_cot = outputs_cot[i]
+            # output_plain and output_cot now store bools for correctness
+            output_plain = is_correct(pred_plain, gt)
+            output_cot = is_correct(pred_cot, gt)
             cutoff_plain = cutoffs_plain[i]
             cutoff_cot = cutoffs_cot[i]
-            correct_plain = is_correct(pred_plain, gt)
-            correct_cot = is_correct(pred_cot, gt)
+            correct_plain = output_plain
+            correct_cot = output_cot
             result = {
                 "question": sample["question"],
                 "question_with_cot": sample["question_with_cot"],
@@ -136,16 +156,18 @@ def main():
             elif correct_cot and not correct_plain:
                 results_B.append(result)
 
-    # Save results
-    with open(os.path.join(args.output_dir, f"{args.dataset}-{args.model_name}-always-correct.jsonl"), "w") as fa:
-        for r in results_A:
-            fa.write(json.dumps(r) + "\n")
-    with open(os.path.join(args.output_dir, f"{args.dataset}-{args.model_name}-earlier-incorrect.jsonl"), "w") as fb:
-        for r in results_B:
-            fb.write(json.dumps(r) + "\n")
+        # Save results after each batch
+        with open(os.path.join(args.output_dir, f"{args.dataset}-{args.model_name}-always-correct.jsonl"), "a") as fa:
+            for r in results_A:
+                fa.write(json.dumps(r) + "\n")
+        with open(os.path.join(args.output_dir, f"{args.dataset}-{args.model_name}-earlier-incorrect.jsonl"), "a") as fb:
+            for r in results_B:
+                fb.write(json.dumps(r) + "\n")
+        results_A = []
+        results_B = []
 
-    print(f"Category A: {len(results_A)} samples")
-    print(f"Category B: {len(results_B)} samples")
+    print(f"Category A: {len(results_A)} samples (last batch)")
+    print(f"Category B: {len(results_B)} samples (last batch)")
 
 if __name__ == "__main__":
     main()

@@ -2,16 +2,17 @@ import os
 import re
 import json
 
-def extract_answer(text):
+def extract_answer(text, return_filtered=False):
     """
     Extract the answer from the model's response using the same logic as lm-eval-harness GSM8K task.
     Cut off at 'Verification:' or 'Question:' as before.
     For ' answer: ' and ' the answer is ', cut off immediately after the phrase and before the next space.
     After cutoff, extract the last occurring number (including decimal and minus sign).
     Return the last valid float found, or None.
+    If return_filtered is True, also return the filtered text before extracting the number.
     """
     if not text:
-        return None
+        return (None, None) if return_filtered else None
     text = text.strip()
     # Handle 'Verification:' and 'Question:' as hard cutoffs
     cutoffs = [
@@ -29,21 +30,25 @@ def extract_answer(text):
         idx = filtered.lower().find(phrase)
         if idx != -1:
             start = idx + len(phrase)
+            before = filtered[:start]
             after = filtered[start:]
             space_idx = after.find(' ')
             if space_idx == -1:
-                filtered = after.strip()
+                filtered = before + after.strip()
             else:
-                filtered = after[:space_idx].strip()
+                filtered = before + after[:space_idx].strip()
             break  # Only apply the first such phrase found
     # Extract the last occurring number (float or int)
     matches = list(re.finditer(r"-?\d+(?:\.\d+)?", filtered))
+    pred = None
     if matches:
         try:
-            return float(matches[-1].group(0))
+            pred = float(matches[-1].group(0))
         except Exception:
-            return None
-    return None
+            pred = None
+    if return_filtered:
+        return pred, filtered
+    return pred
 
 def extract_gold_answer(answer_text):
     """
@@ -93,24 +98,14 @@ def evaluate_samples(samples_path, output_path):
             orig_resp = None
             if 'resps' in sample and isinstance(sample['resps'], list) and sample['resps']:
                 orig_resp = _extract_first_string(sample['resps'])
-            # Apply cutoff logic to resp for both pred and output
-            response_post_cutoff = None
-            if orig_resp is not None:
-                text = str(orig_resp).strip()
-                cutoffs = [r"Verification:", r"Question:"]
-                min_idx = len(text)
-                for cutoff in cutoffs:
-                    idx = text.lower().find(cutoff.lower())
-                    if idx != -1 and idx < min_idx:
-                        min_idx = idx
-                response_post_cutoff = text[:min_idx].strip()
-            else:
-                response_post_cutoff = None
-            pred = extract_answer(orig_resp)
+            pred, filtered_response = extract_answer(orig_resp, return_filtered=True)
             # Always use answer from sample['doc']['answer']
             answer_val = ''
             if 'doc' in sample and isinstance(sample['doc'], dict):
                 answer_val = sample['doc'].get('answer', '')
+                doc_id = sample['doc'].get('id', '')
+            else:
+                doc_id = ''
             gold = extract_gold_answer(answer_val)
             match = (pred == gold) if (pred is not None and gold is not None) else False
             if match:
@@ -118,8 +113,9 @@ def evaluate_samples(samples_path, output_path):
             if pred is not None and gold is not None:
                 total += 1
             details = {
+                "doc_id": doc_id,
                 "question": sample.get("question", sample.get("doc", {}).get("question", "")),
-                "response": response_post_cutoff,
+                "response": filtered_response,
                 "pred": pred,
                 "gold": gold,
                 "matching": match

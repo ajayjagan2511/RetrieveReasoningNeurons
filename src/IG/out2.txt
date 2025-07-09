@@ -1,10 +1,10 @@
 nohup: ignoring input
 PYTHONPATH: /home/ajayjagan2511/retrieve_COT_neurons:
-Job started at Wed Jul  2 08:46:53 PM CDT 2025
+Job started at Tue Jul  8 10:59:12 AM CDT 2025
 CUDA_VISIBLE_DEVICES set to: 3
 PYTORCH_CUDA_ALLOC_CONF set to: expandable_segments:True
 GPU cache cleared
-Wed Jul  2 20:46:54 2025       
+Tue Jul  8 10:59:14 2025       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 575.57.08              Driver Version: 575.57.08      CUDA Version: 12.9     |
 |-----------------------------------------+------------------------+----------------------+
@@ -13,15 +13,15 @@ Wed Jul  2 20:46:54 2025
 |                                         |                        |               MIG M. |
 |=========================================+========================+======================|
 |   0  NVIDIA H100 NVL                Off |   00000000:01:00.0 Off |                    0 |
-| N/A   57C    P0            325W /  400W |   84875MiB /  95830MiB |    100%      Default |
+| N/A   56C    P0            313W /  400W |   89989MiB /  95830MiB |     59%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   1  NVIDIA H100 NVL                Off |   00000000:21:00.0 Off |                    0 |
-| N/A   56C    P0            104W /  400W |   92759MiB /  95830MiB |      0%      Default |
+| N/A   33C    P0             60W /  400W |       0MiB /  95830MiB |      0%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   2  NVIDIA H100 NVL                Off |   00000000:41:00.0 Off |                    0 |
-| N/A   23C    P0             58W /  400W |       0MiB /  95830MiB |      0%      Default |
+| N/A   63C    P0            397W /  400W |   92742MiB /  95830MiB |     96%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   3  NVIDIA H100 NVL                Off |   00000000:61:00.0 Off |                    0 |
@@ -34,687 +34,15 @@ Wed Jul  2 20:46:54 2025
 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
 |        ID   ID                                                               Usage      |
 |=========================================================================================|
-|    0   N/A  N/A         1969750      C   ...conda3/envs/simclr/bin/python      84864MiB |
-|    1   N/A  N/A         2043664      C   python                                92750MiB |
+|    0   N/A  N/A         3837019      C   ...conda3/envs/simclr/bin/python      89978MiB |
+|    2   N/A  N/A         3941566      C   python                                90062MiB |
+|    2   N/A  N/A         3941873      C   python                                  646MiB |
+|    2   N/A  N/A         3941874      C   python                                  678MiB |
+|    2   N/A  N/A         3941875      C   python                                  646MiB |
+|    2   N/A  N/A         3941876      C   python                                  678MiB |
 +-----------------------------------------------------------------------------------------+
-Qwen/Qwen2.5-14B-Instruct qwen-2.5-14b-instruct
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=1.75, enhance_strength=1.75
-INFO 07-02 20:46:59 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 20:47:00 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 20:47:00 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 20:47:00 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:08,  1.15s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.22it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.39it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.51it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.57it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:04<00:01,  1.61it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.63it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.01it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.62it/s]
-07/02/2025 20:47:06 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 20:47:06 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 20:47:06 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 20:47:06 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 20:47:06 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 20:47:06 - INFO - __main__ -   Evaluating enhanced model with strength 1.75...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 20:47:06 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 20:47:06 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 20:47:06 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmphy5u56vq
-07/02/2025 20:48:00 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 20:48:00 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 20:48:18 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 20:48:18 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 20:48:18 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmphy5u56vq,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-1.75-1.75 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 20:51:23 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 20:51:33 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 20:51:33 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 20:51:33 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 20:51:33 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7483 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-1.75-1.75/__tmp__tmphy5u56vq/custom_accuracy.txt)
-07/02/2025 20:51:33 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 1.75% of 4817 total neurons = 84 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37)]
-The number of changed neurons: 84
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=1.75, enhance_strength=2
-INFO 07-02 20:51:39 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 20:51:41 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 20:51:41 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 20:51:41 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:05,  1.21it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.44it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.55it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.61it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.66it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.06it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.73it/s]
-07/02/2025 20:51:46 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 20:51:46 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 20:51:46 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 20:51:46 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 20:51:46 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 20:51:46 - INFO - __main__ -   Evaluating enhanced model with strength 2.0...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 20:51:46 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 20:51:46 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 20:51:46 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp5mid1pui
-07/02/2025 20:52:40 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 20:52:40 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 20:52:58 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 20:52:58 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 20:52:58 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp5mid1pui,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-1.75-2.0 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 20:55:57 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 20:56:07 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 20:56:07 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 20:56:07 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 20:56:07 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7491 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-1.75-2.0/__tmp__tmp5mid1pui/custom_accuracy.txt)
-07/02/2025 20:56:07 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 1.75% of 4817 total neurons = 84 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37)]
-The number of changed neurons: 84
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=1.75, enhance_strength=2.25
-INFO 07-02 20:56:13 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 20:56:15 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 20:56:15 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 20:56:15 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:07,  1.12s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.23it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.40it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.51it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.57it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:04<00:01,  1.61it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.64it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.02it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.63it/s]
-07/02/2025 20:56:20 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 20:56:20 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 20:56:20 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 20:56:20 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 20:56:20 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 20:56:20 - INFO - __main__ -   Evaluating enhanced model with strength 2.25...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 20:56:20 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 20:56:20 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 20:56:20 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp6zbmexa6
-07/02/2025 20:57:14 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 20:57:14 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 20:57:32 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 20:57:32 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 20:57:32 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp6zbmexa6,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-1.75-2.25 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:00:30 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:00:42 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:00:42 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:00:42 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:00:42 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7443 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-1.75-2.25/__tmp__tmp6zbmexa6/custom_accuracy.txt)
-07/02/2025 21:00:42 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 1.75% of 4817 total neurons = 84 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37)]
-The number of changed neurons: 84
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=1.75, enhance_strength=2.5
-INFO 07-02 21:00:48 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:00:49 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:00:49 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:00:49 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:07,  1.03s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.29it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.45it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.55it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.59it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.62it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.64it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.02it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.66it/s]
-07/02/2025 21:00:55 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:00:55 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:00:55 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:00:55 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:00:55 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:00:55 - INFO - __main__ -   Evaluating enhanced model with strength 2.5...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:00:55 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:00:55 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:00:55 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpmsd54h4q
-07/02/2025 21:01:49 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:01:49 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:02:06 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:02:06 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:02:06 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpmsd54h4q,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-1.75-2.5 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:05:06 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:05:16 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:05:16 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:05:16 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:05:16 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7454 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-1.75-2.5/__tmp__tmpmsd54h4q/custom_accuracy.txt)
-07/02/2025 21:05:16 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 1.75% of 4817 total neurons = 84 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37)]
-The number of changed neurons: 84
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2, enhance_strength=1.75
-INFO 07-02 21:05:22 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:05:23 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:05:23 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:05:23 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:07,  1.00s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.31it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.45it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.54it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.59it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.62it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.64it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.02it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.66it/s]
-07/02/2025 21:05:29 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:05:29 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:05:29 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:05:29 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:05:29 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:05:29 - INFO - __main__ -   Evaluating enhanced model with strength 1.75...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:05:29 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:05:29 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:05:29 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp8oyeqqta
-07/02/2025 21:06:23 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:06:23 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:06:41 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:06:41 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:06:41 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp8oyeqqta,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.0-1.75 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:09:39 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:09:49 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:09:49 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:09:49 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:09:49 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7398 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.0-1.75/__tmp__tmp8oyeqqta/custom_accuracy.txt)
-07/02/2025 21:09:49 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.0% of 4817 total neurons = 96 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33)]
-The number of changed neurons: 96
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2, enhance_strength=2
-INFO 07-02 21:09:55 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:09:56 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:09:56 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:09:56 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:07,  1.13s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.22it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.40it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.52it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.57it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:04<00:01,  1.61it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.63it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.01it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.62it/s]
-07/02/2025 21:10:02 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:10:02 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:10:02 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:10:02 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:10:02 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:10:02 - INFO - __main__ -   Evaluating enhanced model with strength 2.0...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:10:02 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:10:02 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:10:02 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpyd1qfeqw
-07/02/2025 21:10:55 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:10:55 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:11:12 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:11:12 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:11:12 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpyd1qfeqw,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.0-2.0 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:14:11 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:14:21 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:14:21 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:14:21 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:14:21 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7611 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.0-2.0/__tmp__tmpyd1qfeqw/custom_accuracy.txt)
-07/02/2025 21:14:21 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.0% of 4817 total neurons = 96 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33)]
-The number of changed neurons: 96
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2, enhance_strength=2.25
-INFO 07-02 21:14:28 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:14:29 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:14:29 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:14:29 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:05,  1.20it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.44it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.55it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.62it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.65it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.05it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.73it/s]
-07/02/2025 21:14:34 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:14:34 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:14:34 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:14:34 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:14:34 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:14:35 - INFO - __main__ -   Evaluating enhanced model with strength 2.25...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:14:35 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:14:35 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:14:35 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpm90ot6qg
-07/02/2025 21:15:28 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:15:28 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:15:46 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:15:46 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:15:46 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpm90ot6qg,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.0-2.25 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:18:46 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:18:56 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:18:56 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:18:56 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:18:56 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7437 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.0-2.25/__tmp__tmpm90ot6qg/custom_accuracy.txt)
-07/02/2025 21:18:56 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.0% of 4817 total neurons = 96 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33)]
-The number of changed neurons: 96
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2, enhance_strength=2.5
-INFO 07-02 21:19:03 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:19:04 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:19:04 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:19:04 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:05,  1.21it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.44it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.55it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.61it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.65it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.05it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.73it/s]
-07/02/2025 21:19:10 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:19:10 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:19:10 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:19:10 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:19:10 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:19:10 - INFO - __main__ -   Evaluating enhanced model with strength 2.5...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:19:10 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:19:10 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:19:10 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpzcduuytq
-07/02/2025 21:20:04 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:20:04 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:20:21 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:20:21 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:20:21 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpzcduuytq,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.0-2.5 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:23:22 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:23:31 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:23:31 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:23:31 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:23:31 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7452 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.0-2.5/__tmp__tmpzcduuytq/custom_accuracy.txt)
-07/02/2025 21:23:31 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.0% of 4817 total neurons = 96 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33)]
-The number of changed neurons: 96
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.25, enhance_strength=1.75
-INFO 07-02 21:23:37 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:23:39 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:23:39 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:23:39 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:06,  1.04it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.34it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.48it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.57it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.61it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.66it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.04it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.69it/s]
-07/02/2025 21:23:45 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:23:45 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:23:45 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:23:45 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:23:45 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:23:45 - INFO - __main__ -   Evaluating enhanced model with strength 1.75...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:23:45 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:23:45 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:23:45 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp36w_38rc
-07/02/2025 21:24:38 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:24:38 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:24:56 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:24:56 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:24:56 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp36w_38rc,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.25-1.75 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:27:54 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:28:04 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:28:04 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:28:04 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:28:04 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7672 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.25-1.75/__tmp__tmp36w_38rc/custom_accuracy.txt)
-07/02/2025 21:28:04 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.25% of 4817 total neurons = 108 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31)]
-The number of changed neurons: 108
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.25, enhance_strength=2
-INFO 07-02 21:28:10 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:28:12 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:28:12 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:28:12 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:05,  1.21it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.45it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.55it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.62it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.65it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.66it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.06it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.74it/s]
-07/02/2025 21:28:17 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:28:17 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:28:17 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:28:17 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:28:17 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:28:17 - INFO - __main__ -   Evaluating enhanced model with strength 2.0...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:28:17 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:28:17 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:28:17 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpwkdess2k
-07/02/2025 21:29:10 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:29:10 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:29:28 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:29:28 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:29:28 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpwkdess2k,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.25-2.0 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:32:27 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:32:36 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:32:36 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:32:36 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:32:37 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7595 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.25-2.0/__tmp__tmpwkdess2k/custom_accuracy.txt)
-07/02/2025 21:32:37 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.25% of 4817 total neurons = 108 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31)]
-The number of changed neurons: 108
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.25, enhance_strength=2.25
-INFO 07-02 21:32:43 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:32:44 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:32:44 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:32:44 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:05,  1.20it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.44it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.55it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.61it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.66it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.68it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.06it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.74it/s]
-07/02/2025 21:32:50 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:32:50 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:32:50 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:32:50 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:32:50 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:32:50 - INFO - __main__ -   Evaluating enhanced model with strength 2.25...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:32:50 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:32:50 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:32:50 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpuv7spkjp
-07/02/2025 21:33:43 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:33:43 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:34:01 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:34:01 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:34:01 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpuv7spkjp,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.25-2.25 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:36:57 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:37:07 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:37:07 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:37:07 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:37:07 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7457 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.25-2.25/__tmp__tmpuv7spkjp/custom_accuracy.txt)
-07/02/2025 21:37:07 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.25% of 4817 total neurons = 108 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31)]
-The number of changed neurons: 108
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.25, enhance_strength=2.5
-INFO 07-02 21:37:14 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:37:15 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:37:15 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:37:15 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:05,  1.18it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.43it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.54it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.61it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.65it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.66it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.75it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.63it/s]
-07/02/2025 21:37:21 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:37:21 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:37:21 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:37:21 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:37:21 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:37:21 - INFO - __main__ -   Evaluating enhanced model with strength 2.5...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:37:21 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:37:21 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:37:21 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpemqh2564
-07/02/2025 21:38:14 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:38:14 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:38:32 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:38:32 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:38:32 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpemqh2564,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.25-2.5 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:41:30 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:41:40 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:41:40 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:41:40 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:41:40 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7522 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.25-2.5/__tmp__tmpemqh2564/custom_accuracy.txt)
-07/02/2025 21:41:40 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.25% of 4817 total neurons = 108 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31)]
-The number of changed neurons: 108
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.5, enhance_strength=1.75
-INFO 07-02 21:41:46 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:41:47 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:41:47 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:41:47 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:06,  1.11it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.38it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.51it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.59it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.62it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.66it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.04it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.70it/s]
-07/02/2025 21:41:53 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:41:53 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:41:53 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:41:53 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:41:53 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:41:53 - INFO - __main__ -   Evaluating enhanced model with strength 1.75...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:41:53 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:41:53 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:41:53 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp16kpm0yi
-07/02/2025 21:42:47 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:42:47 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:43:04 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:43:04 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:43:04 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp16kpm0yi,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.5-1.75 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:46:03 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:46:12 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:46:12 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:46:12 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:46:13 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7524 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.5-1.75/__tmp__tmp16kpm0yi/custom_accuracy.txt)
-07/02/2025 21:46:13 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.5% of 4817 total neurons = 120 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31), ('47@1896', 30), ('43@4588', 30), ('47@5922', 30), ('42@8834', 30), ('47@12051', 30), ('47@9427', 30), ('45@884', 30), ('43@5242', 29), ('47@10783', 29), ('45@1404', 29), ('47@10035', 29), ('47@7631', 28)]
-The number of changed neurons: 120
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.5, enhance_strength=2
-INFO 07-02 21:46:19 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:46:20 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:46:20 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:46:20 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:06,  1.11it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.38it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.51it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.58it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.62it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.65it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.03it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.70it/s]
-07/02/2025 21:46:26 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:46:26 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:46:26 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:46:26 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:46:26 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:46:26 - INFO - __main__ -   Evaluating enhanced model with strength 2.0...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:46:26 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:46:26 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:46:26 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp15ywpb6z
-07/02/2025 21:47:21 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:47:21 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:47:38 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:47:38 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:47:38 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp15ywpb6z,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.5-2.0 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:50:37 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:50:46 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:50:46 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:50:46 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:50:47 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7604 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.5-2.0/__tmp__tmp15ywpb6z/custom_accuracy.txt)
-07/02/2025 21:50:47 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.5% of 4817 total neurons = 120 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31), ('47@1896', 30), ('43@4588', 30), ('47@5922', 30), ('42@8834', 30), ('47@12051', 30), ('47@9427', 30), ('45@884', 30), ('43@5242', 29), ('47@10783', 29), ('45@1404', 29), ('47@10035', 29), ('47@7631', 28)]
-The number of changed neurons: 120
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.5, enhance_strength=2.25
-INFO 07-02 21:50:53 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:50:54 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:50:54 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:50:54 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:07,  1.02s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.30it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.46it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.56it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.61it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.63it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.66it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.04it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.67it/s]
-07/02/2025 21:51:00 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:51:00 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:51:00 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:51:00 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:51:00 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:51:00 - INFO - __main__ -   Evaluating enhanced model with strength 2.25...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:51:00 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:51:00 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:51:00 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp8g325khp
-07/02/2025 21:51:53 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:51:53 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:52:11 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:52:11 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:52:11 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp8g325khp,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.5-2.25 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:55:14 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:55:24 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:55:24 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:55:24 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:55:25 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7546 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.5-2.25/__tmp__tmp8g325khp/custom_accuracy.txt)
-07/02/2025 21:55:25 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.5% of 4817 total neurons = 120 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31), ('47@1896', 30), ('43@4588', 30), ('47@5922', 30), ('42@8834', 30), ('47@12051', 30), ('47@9427', 30), ('45@884', 30), ('43@5242', 29), ('47@10783', 29), ('45@1404', 29), ('47@10035', 29), ('47@7631', 28)]
-The number of changed neurons: 120
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.5, enhance_strength=2.5
-INFO 07-02 21:55:31 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 21:55:32 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 21:55:32 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 21:55:32 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:06,  1.01it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.32it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.46it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.56it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.60it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.63it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.65it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.03it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.67it/s]
-07/02/2025 21:55:38 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 21:55:38 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 21:55:38 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 21:55:38 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 21:55:38 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 21:55:38 - INFO - __main__ -   Evaluating enhanced model with strength 2.5...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 21:55:38 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 21:55:38 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 21:55:38 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp0ynr4thj
-07/02/2025 21:56:31 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 21:56:31 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 21:56:49 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 21:56:49 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 21:56:49 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp0ynr4thj,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.5-2.5 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 21:59:48 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 21:59:57 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 21:59:57 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 21:59:57 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 21:59:57 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7717 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.5-2.5/__tmp__tmp0ynr4thj/custom_accuracy.txt)
-07/02/2025 21:59:57 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.5% of 4817 total neurons = 120 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31), ('47@1896', 30), ('43@4588', 30), ('47@5922', 30), ('42@8834', 30), ('47@12051', 30), ('47@9427', 30), ('45@884', 30), ('43@5242', 29), ('47@10783', 29), ('45@1404', 29), ('47@10035', 29), ('47@7631', 28)]
-The number of changed neurons: 120
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.75, enhance_strength=1.75
-INFO 07-02 22:00:03 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 22:00:05 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 22:00:05 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 22:00:05 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:05,  1.19it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.44it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.54it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.61it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.63it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.65it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.71it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.62it/s]
-07/02/2025 22:00:11 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 22:00:11 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 22:00:11 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 22:00:11 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 22:00:11 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 22:00:11 - INFO - __main__ -   Evaluating enhanced model with strength 1.75...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 22:00:11 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 22:00:11 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 22:00:11 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpiijaq64y
-07/02/2025 22:01:04 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 22:01:04 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 22:01:21 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 22:01:21 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 22:01:21 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpiijaq64y,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.75-1.75 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 22:04:21 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 22:04:31 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 22:04:31 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 22:04:31 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 22:04:31 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7655 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.75-1.75/__tmp__tmpiijaq64y/custom_accuracy.txt)
-07/02/2025 22:04:31 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.75% of 4817 total neurons = 132 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31), ('47@1896', 30), ('43@4588', 30), ('47@5922', 30), ('42@8834', 30), ('47@12051', 30), ('47@9427', 30), ('45@884', 30), ('43@5242', 29), ('47@10783', 29), ('45@1404', 29), ('47@10035', 29), ('47@7631', 28), ('47@12718', 28), ('46@1189', 28), ('47@6023', 28), ('47@8852', 28), ('47@2563', 28), ('47@3513', 28), ('47@2384', 28), ('46@11021', 28), ('47@8829', 28), ('47@1674', 28), ('40@4877', 28), ('47@1776', 27)]
-The number of changed neurons: 132
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.75, enhance_strength=2
-INFO 07-02 22:04:38 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 22:04:39 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 22:04:39 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 22:04:39 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:05,  1.20it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.45it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.55it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.61it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.64it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.66it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.06it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.73it/s]
-07/02/2025 22:04:44 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 22:04:44 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 22:04:44 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 22:04:44 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 22:04:44 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 22:04:45 - INFO - __main__ -   Evaluating enhanced model with strength 2.0...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 22:04:45 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 22:04:45 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 22:04:45 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpwb2rqzyu
-07/02/2025 22:05:38 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 22:05:38 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 22:05:56 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 22:05:56 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 22:05:56 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpwb2rqzyu,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.75-2.0 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 22:08:54 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 22:09:03 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 22:09:03 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 22:09:03 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 22:09:04 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7704 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.75-2.0/__tmp__tmpwb2rqzyu/custom_accuracy.txt)
-07/02/2025 22:09:04 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.75% of 4817 total neurons = 132 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31), ('47@1896', 30), ('43@4588', 30), ('47@5922', 30), ('42@8834', 30), ('47@12051', 30), ('47@9427', 30), ('45@884', 30), ('43@5242', 29), ('47@10783', 29), ('45@1404', 29), ('47@10035', 29), ('47@7631', 28), ('47@12718', 28), ('46@1189', 28), ('47@6023', 28), ('47@8852', 28), ('47@2563', 28), ('47@3513', 28), ('47@2384', 28), ('46@11021', 28), ('47@8829', 28), ('47@1674', 28), ('40@4877', 28), ('47@1776', 27)]
-The number of changed neurons: 132
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.75, enhance_strength=2.25
-INFO 07-02 22:09:10 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 22:09:11 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 22:09:11 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 22:09:11 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:07,  1.01s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.30it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.46it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.55it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.60it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.63it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.65it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.04it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.67it/s]
-07/02/2025 22:09:17 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 22:09:17 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 22:09:17 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 22:09:17 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 22:09:17 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 22:09:17 - INFO - __main__ -   Evaluating enhanced model with strength 2.25...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 22:09:17 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 22:09:17 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 22:09:17 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmp38w0uqmq
-07/02/2025 22:10:10 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 22:10:10 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 22:10:28 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 22:10:28 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 22:10:28 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmp38w0uqmq,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.75-2.25 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 22:13:26 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 22:13:35 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 22:13:35 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 22:13:35 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 22:13:35 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7630 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.75-2.25/__tmp__tmp38w0uqmq/custom_accuracy.txt)
-07/02/2025 22:13:35 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.75% of 4817 total neurons = 132 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31), ('47@1896', 30), ('43@4588', 30), ('47@5922', 30), ('42@8834', 30), ('47@12051', 30), ('47@9427', 30), ('45@884', 30), ('43@5242', 29), ('47@10783', 29), ('45@1404', 29), ('47@10035', 29), ('47@7631', 28), ('47@12718', 28), ('46@1189', 28), ('47@6023', 28), ('47@8852', 28), ('47@2563', 28), ('47@3513', 28), ('47@2384', 28), ('46@11021', 28), ('47@8829', 28), ('47@1674', 28), ('40@4877', 28), ('47@1776', 27)]
-The number of changed neurons: 132
-Evaluating enhanced qwen-2.5-14b-instruct with gsm_plus, where enhance_cn_num=2.75, enhance_strength=2.5
-INFO 07-02 22:13:41 [__init__.py:244] Automatically detected platform cuda.
-07/02/2025 22:13:43 - INFO - __main__ -   device: cuda:0 n_gpu: 1, distributed training: False
-07/02/2025 22:13:43 - INFO - __main__ -   ***** Clearing CUDA cache before model loading *****
-07/02/2025 22:13:43 - INFO - __main__ -   Loading model from Qwen/Qwen2.5-14B-Instruct
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:279: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:01<00:07,  1.03s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:04,  1.29it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.45it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.55it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:01,  1.59it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.63it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.65it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  2.03it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:04<00:00,  1.66it/s]
-07/02/2025 22:13:48 - INFO - __main__ -   Detected model type: qwen
-07/02/2025 22:13:48 - INFO - __main__ -   Architecture info: {'layers_path': 'model.layers', 'mlp_path': 'mlp.down_proj', 'num_layers_attr': 'num_hidden_layers', 'tokenizer_needs_space': False, 'model_type': 'qwen', 'mlp_proj_type': 'down_proj'}
-07/02/2025 22:13:48 - INFO - __main__ -   Tokenizer needs space prefix: False
-07/02/2025 22:13:48 - INFO - __main__ -   Analyzing MLP component: down_proj
-07/02/2025 22:13:48 - INFO - __main__ -   ***** Model loaded successfully, clearing cache *****
-07/02/2025 22:13:48 - INFO - __main__ -   Evaluating enhanced model with strength 2.5...
-/home/ajayjagan2511/retrieve_COT_neurons/src/IG/3_enhance_and_evaluate_with_harness.py:305: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
-  with torch.cuda.amp.autocast():
-07/02/2025 22:13:48 - INFO - __main__ -   ***** CUDA.empty_cache() after enhancement *****
-07/02/2025 22:13:48 - INFO - __main__ -   ***** Running evaluation on GSM8K using lm-evaluation-harness *****
-07/02/2025 22:13:48 - INFO - __main__ -   Saving model to temporary directory: /tmp/tmpwwxj4_zk
-07/02/2025 22:14:42 - INFO - __main__ -   Model saved successfully using optimized method
-07/02/2025 22:14:42 - INFO - __main__ -   Freeing up GPU memory by moving model to CPU and clearing cache
-07/02/2025 22:14:59 - INFO - __main__ -   Set generation_kwargs.max_tokens: 1024 in /home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/gsm_plus/gsm_plus.yaml (removed root max_tokens if present)
-07/02/2025 22:14:59 - WARNING - __main__ -   vLLM backend detected: --gen_kwargs will NOT be passed to lm-evaluation-harness due to backend limitations. Generation length will be determined by the task YAML only.
-07/02/2025 22:14:59 - INFO - __main__ -   Running command: lm_eval --model vllm --model_args pretrained=/tmp/tmpwwxj4_zk,dtype=float16,tensor_parallel_size=1 --tasks gsm_plus --num_fewshot 1 --limit 1319 --output_path eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.75-2.5 --log_samples --device cuda:0 --batch_size 600
-07/02/2025 22:17:59 - INFO - __main__ -   lm-evaluation-harness command completed successfully.
-07/02/2025 22:18:09 - INFO - __main__ -   --- lm_eval Results Summary ---
-07/02/2025 22:18:09 - INFO - __main__ -   --- End of Results Summary ---
-07/02/2025 22:18:09 - INFO - __main__ -   --- Running custom gsm_plus accuracy evaluation ---
-07/02/2025 22:18:09 - INFO - __main__ -   Custom gsm_plus accuracy: 0.7576 (written to eval_results/dev_results/IG/gsm_plus_harness_nohup_qwen_new/outputs/gsm_plus-qwen-2.5-14b-instruct-2.75-2.5/__tmp__tmpwwxj4_zk/custom_accuracy.txt)
-07/02/2025 22:18:09 - INFO - __main__ -   ***** Final memory cleanup *****
-Change context neurons in: results/cn/IG/gsm8k/gsm8k-qwen-2.5-14b-instruct-cn_bag-context.json
-Using percentage mode: 2.75% of 4817 total neurons = 132 neurons
-[('46@2176', 148), ('46@3715', 148), ('46@11758', 134), ('47@801', 129), ('46@5642', 122), ('47@5079', 121), ('46@6736', 120), ('45@7311', 114), ('47@11815', 111), ('47@11179', 107), ('46@10952', 105), ('47@12272', 100), ('46@6375', 98), ('47@854', 91), ('47@12854', 88), ('46@2965', 87), ('47@12732', 81), ('45@7803', 79), ('47@1386', 76), ('46@1959', 72), ('45@11179', 72), ('47@10153', 71), ('45@3685', 71), ('47@2296', 70), ('47@1226', 70), ('47@3994', 68), ('47@9345', 68), ('45@6041', 67), ('47@12880', 65), ('45@11086', 65), ('45@1552', 65), ('47@10431', 64), ('47@9018', 64), ('47@10722', 62), ('47@5459', 62), ('47@6605', 60), ('47@12481', 60), ('47@12635', 60), ('45@2161', 57), ('45@6217', 57), ('47@12913', 56), ('47@234', 54), ('47@7231', 54), ('46@12169', 53), ('46@12972', 53), ('47@9894', 50), ('47@6336', 48), ('45@8601', 47), ('47@8801', 47), ('45@1594', 47), ('46@12599', 45), ('47@12197', 45), ('41@9424', 44), ('47@146', 44), ('47@8202', 43), ('46@963', 43), ('47@8766', 43), ('42@13026', 42), ('46@9505', 42), ('47@7650', 41), ('43@10002', 41), ('47@8257', 41), ('47@2283', 41), ('47@5077', 40), ('47@10512', 40), ('47@6649', 39), ('47@2300', 39), ('47@805', 39), ('47@11027', 39), ('46@9045', 39), ('47@10346', 39), ('47@6573', 39), ('47@8505', 39), ('46@419', 38), ('46@8404', 38), ('45@13145', 38), ('47@6109', 37), ('45@12763', 37), ('40@10114', 37), ('47@5993', 37), ('47@1505', 37), ('47@7411', 37), ('47@12607', 37), ('47@5755', 37), ('47@4315', 36), ('47@3663', 36), ('44@4343', 36), ('47@5435', 35), ('47@9779', 35), ('47@4842', 35), ('47@7841', 34), ('46@12100', 34), ('47@13252', 34), ('47@9251', 34), ('47@3213', 33), ('47@540', 33), ('46@483', 32), ('47@5927', 32), ('47@9652', 32), ('47@12434', 32), ('46@10798', 32), ('45@5765', 31), ('47@3782', 31), ('47@6696', 31), ('47@4740', 31), ('43@2397', 31), ('44@11092', 31), ('44@5952', 31), ('47@1896', 30), ('43@4588', 30), ('47@5922', 30), ('42@8834', 30), ('47@12051', 30), ('47@9427', 30), ('45@884', 30), ('43@5242', 29), ('47@10783', 29), ('45@1404', 29), ('47@10035', 29), ('47@7631', 28), ('47@12718', 28), ('46@1189', 28), ('47@6023', 28), ('47@8852', 28), ('47@2563', 28), ('47@3513', 28), ('47@2384', 28), ('46@11021', 28), ('47@8829', 28), ('47@1674', 28), ('40@4877', 28), ('47@1776', 27)]
-The number of changed neurons: 132
+===========> parsing important position in results/attribution/IG/gsm8k_one_shot/gsm8k-qwen-2.5-14b-instruct-down_proj-context.rlt.jsonl
+  0%|          | 0/200 [00:00<?, ?it/s]  2%|▏         | 4/200 [00:00<00:04, 39.82it/s]  4%|▍         | 8/200 [00:00<00:04, 38.59it/s]  6%|▌         | 12/200 [00:00<00:05, 35.76it/s]  8%|▊         | 17/200 [00:00<00:04, 37.63it/s] 10%|█         | 21/200 [00:00<00:04, 37.70it/s] 13%|█▎        | 26/200 [00:00<00:04, 38.62it/s] 15%|█▌        | 30/200 [00:00<00:04, 37.39it/s] 17%|█▋        | 34/200 [00:00<00:04, 37.98it/s] 19%|█▉        | 38/200 [00:01<00:04, 38.16it/s] 22%|██▏       | 43/200 [00:01<00:04, 38.90it/s] 24%|██▎       | 47/200 [00:01<00:04, 37.75it/s] 26%|██▌       | 51/200 [00:01<00:03, 37.87it/s] 28%|██▊       | 55/200 [00:01<00:03, 37.38it/s] 30%|██▉       | 59/200 [00:01<00:03, 37.55it/s] 32%|███▏      | 63/200 [00:01<00:03, 37.06it/s] 34%|███▎      | 67/200 [00:01<00:03, 37.28it/s] 36%|███▌      | 71/200 [00:01<00:03, 37.00it/s] 38%|███▊      | 75/200 [00:01<00:03, 37.36it/s] 40%|███▉      | 79/200 [00:02<00:03, 36.92it/s] 42%|████▏     | 83/200 [00:02<00:03, 37.40it/s] 44%|████▎     | 87/200 [00:02<00:03, 36.91it/s] 46%|████▌     | 91/200 [00:02<00:02, 37.32it/s] 48%|████▊     | 95/200 [00:02<00:02, 37.53it/s] 50%|████▉     | 99/200 [00:02<00:03, 31.20it/s] 52%|█████▏    | 103/200 [00:02<00:02, 33.10it/s] 54%|█████▎    | 107/200 [00:02<00:02, 33.92it/s] 56%|█████▌    | 111/200 [00:03<00:02, 33.32it/s] 57%|█████▊    | 115/200 [00:03<00:02, 34.69it/s] 60%|█████▉    | 119/200 [00:03<00:02, 35.24it/s] 62%|██████▏   | 123/200 [00:03<00:02, 35.74it/s] 64%|██████▎   | 127/200 [00:03<00:02, 35.96it/s] 66%|██████▌   | 131/200 [00:03<00:01, 36.16it/s] 68%|██████▊   | 135/200 [00:03<00:01, 36.87it/s] 70%|██████▉   | 139/200 [00:03<00:01, 36.67it/s] 72%|███████▏  | 143/200 [00:03<00:01, 37.15it/s] 74%|███████▎  | 147/200 [00:04<00:01, 36.36it/s] 76%|███████▌  | 151/200 [00:04<00:01, 36.65it/s] 78%|███████▊  | 155/200 [00:04<00:01, 36.94it/s] 80%|███████▉  | 159/200 [00:04<00:01, 36.95it/s] 82%|████████▏ | 163/200 [00:04<00:00, 37.37it/s] 84%|████████▎ | 167/200 [00:04<00:00, 36.94it/s] 86%|████████▌ | 171/200 [00:04<00:00, 37.14it/s] 88%|████████▊ | 175/200 [00:04<00:00, 36.82it/s] 90%|████████▉ | 179/200 [00:04<00:00, 37.32it/s] 92%|█████████▏| 183/200 [00:04<00:00, 37.18it/s] 94%|█████████▎| 187/200 [00:05<00:00, 36.86it/s] 96%|█████████▌| 191/200 [00:05<00:00, 33.13it/s] 98%|█████████▊| 195/200 [00:05<00:00, 29.56it/s]100%|█████████▉| 199/200 [00:05<00:00, 31.75it/s]100%|██████████| 200/200 [00:05<00:00, 36.05it/s]
+Total examples: 200
+2's cn_bag has on average 72.03 imp pos. 
+save cns in results/cn/IG/gsm8k_one_shot/gsm8k-qwen-2.5-14b-instruct-cn_bag-2.json

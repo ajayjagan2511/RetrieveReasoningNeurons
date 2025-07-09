@@ -40,7 +40,7 @@ nvidia-smi
 gpu_id=0
 
 python src/IG/2_get_cns.py \
-    --result_dir results/attribution/IG/gsm8k_norm \
-    --cn_dir results/cn/IG/gsm8k_norm \
+    --result_dir results/attribution/IG/gsm8k_one_shot\
+    --cn_dir results/cn/IG/gsm8k_one_shot \
     --model_name qwen-2.5-14b-instruct \
     --dataset_name gsm8k
