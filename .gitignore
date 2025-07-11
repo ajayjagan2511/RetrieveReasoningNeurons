@@ -4,3 +4,4 @@
 /src/IG/error
 /src/IG/output
 out*.txt
+/eval_results/dev_results/IG/

@@ -26,7 +26,7 @@ def extract_data_from_directory(input_dir: str) -> List[Dict[str, Any]]:
     results = []
     # Regex to capture the percentage of neurons (x) and enhancement rate (y)
     # from the directory name. Supports both qwen and llama model patterns.
-    dir_pattern = re.compile(r'gsm8k-(?:qwen-2\.5-14b-instruct|llama-2-7b-chat)-([\d\.]+)-([\d\.]+)')
+    dir_pattern = re.compile(r'(gsm8k|gsm_plus)-(?:qwen-2\.5-14b-instruct|llama-2-7b-chat)-([\d\.]+)-([\d\.]+)')
 
     # os.walk efficiently traverses the directory tree.
     for root, dirs, files in os.walk(input_dir):
@@ -36,8 +36,10 @@ def extract_data_from_directory(input_dir: str) -> List[Dict[str, Any]]:
 
         if dir_match:
             try:
-                percentage_of_neurons = float(dir_match.group(1))
-                enhancement_rate = float(dir_match.group(2))
+                # Now group(1) is the dataset name (gsm8k or gsm_plus)
+                dataset_name = dir_match.group(1)
+                percentage_of_neurons = float(dir_match.group(2))
+                enhancement_rate = float(dir_match.group(3))
 
                 # Search for JSON files in this directory and all subdirectories
                 for sub_root, sub_dirs, sub_files in os.walk(root):
@@ -49,12 +51,13 @@ def extract_data_from_directory(input_dir: str) -> List[Dict[str, Any]]:
                             try:
                                 with open(file_path, 'r', encoding='utf-8') as json_file:
                                     data = json.load(json_file)
-                                    # Navigate the nested dictionary to get the required values.
+                                    # Use the dataset_name to access the correct key
                                     results_dict = {
+                                        'dataset': dataset_name,
                                         'percentage_of_neurons': percentage_of_neurons,
                                         'enhancement_rate': enhancement_rate,
-                                        'exact_match_flexible-extract': data['results']['gsm8k'].get('exact_match,flexible-extract', None),
-                                        'exact_match_strict-match': data['results']['gsm8k'].get('exact_match,strict-match', None)
+                                        'exact_match_flexible-extract': data['results'][dataset_name].get('exact_match,flexible-extract', None),
+                                        'exact_match_strict-match': data['results'][dataset_name].get('exact_match,strict-match', None)
                                     }
                                     # Look for a .txt file in the same directory as the JSON file
                                     custom_accuracy = None
@@ -141,3 +144,5 @@ if __name__ == '__main__':
     # To use it, save the code as a Python file (e.g., process_results.py) and run:
     # python process_results.py /path/to/your/input_directory /path/to/your/output_directory
     main()
+
+# python extract_accuracy.py --input_dir ../eval_results/dev_results/IG/gsm8k_harness_nohup_qwen_1024_earlier_incorrect_200_full/outputs --out_dir ../plots/accuracy_graphs/IG_qwen_1024_gsm8k_earlier_incorrect_200_full

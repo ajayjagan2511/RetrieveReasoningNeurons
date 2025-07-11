@@ -65,8 +65,8 @@ def generate_plot_data(data, accuracy_key):
 
 def main():
     # File path
-    accuracy_file = "../plots/accuracy_graphs/IG_qwen_1024/accuracy_values.txt"
-    
+    accuracy_file = "../plots/accuracy_graphs/IG_qwen_1024_gsm8k_earlier_incorrect_200_full/accuracy_values.txt"
+
     # Parse data
     print("Parsing accuracy data...")
     data = parse_accuracy_data(accuracy_file)
@@ -106,10 +106,10 @@ def main():
         names_str = str(names)
         colors_str = str(colors)
         
-        print(f'--input_lists "{input_str}"')
-        print(f'--output_lists "{output_str}"')
-        print(f'--name "{names_str}"')
-        print(f'--color "{colors_str}"')
+        print(f'--input_lists "{input_str}" \\')
+        print(f'--output_lists "{output_str}" \\')
+        print(f'--name "{names_str}" \\')
+        print(f'--color "{colors_str}" \\')
         
         print("\n" + "="*80)
         print(f"SUMMARY STATISTICS [{label}]:")

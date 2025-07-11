@@ -112,33 +112,28 @@ echo "$model_path $model_name"
 
 
 
-# declare -a enhance_metrics=( 
-#     "1 1"
-#     "2 1.75"
-#     "2 2"
-#     "2 2.25"
-#     "2 2.5"
-#     "2.25 1.75"
-#     "2.25 2"
-#     "2.25 2.25"
-#     "2.25 2.5"
-#     "2.5 1.75"
-#     "2.5 2"
-#     "2.5 2.25"
-#     "2.5 2.5"
-#     "2.75 1.75"
-#     "2.75 2"
-#     "2.75 2.25"
-#     "2.75 2.5"
-
-# )
-
 declare -a enhance_metrics=( 
     "1 1"
+    "2 1.75"
+    "2 2"
+    "2 2.25"
+    "2 2.5"
+    "2 2.75"
+    "2.25 1.75"
+    "2.25 2"
+    "2.25 2.25"
+    "2.25 2.5"
+    "2.25 2.75"
+    "2.5 1.75"
+    "2.5 2"
+    "2.5 2.25"
+    "2.5 2.5"
+    "2.5 2.75"
+    "2.75 1.75"
+    "2.75 2"
     "2.75 2.25"
     "2.75 2.5"
     "2.75 2.75"
-    "3 2.75"
 )
 
 for enhance_val in "${enhance_metrics[@]}"; do
@@ -149,9 +144,32 @@ for enhance_val in "${enhance_metrics[@]}"; do
     echo "Evaluating enhanced $model_name with $task, where enhance_cn_num=${enhance_cn_num}, enhance_strength=${enhance_strength}"
     python src/IG/3_enhance_and_evaluate_with_harness.py \
         --model_path $model_path \
-        --cn_dir results/cn/IG/gsm8k_one_shot \
-        --output_dir eval_results/dev_results/IG/${task}_harness_nohup_qwen_1024_one_shot_full/outputs \
-        --metric_dir eval_results/dev_results/IG/${task}_harness_nohup_qwen_1024_one_shot_full/metrics \
+        --cn_dir results/cn/IG/gsm8k_earlier_incorrect_200 \
+        --output_dir eval_results/dev_results/IG/${task}_harness_nohup_qwen_1024_earlier_correct_200_full/outputs \
+        --metric_dir eval_results/dev_results/IG/${task}_harness_nohup_qwen_1024_earlier_correct_200_full/metrics \
+        --model_name $model_name \
+        --gpu_id $gpu_id \
+        --max_seq_length 500 \
+        --enhance_cn_num ${enhance_cn_num} \
+        --enhance_strength ${enhance_strength} \
+        --max_new_tokens 1024 \
+        --batch_size 600 \
+        --percentage \
+        --use_vllm \
+        --task $task
+done
+
+for enhance_val in "${enhance_metrics[@]}"; do
+    # Split the string into two values
+    task="gsm8k"
+    enhance_cn_num=$(echo $enhance_val | cut -d' ' -f1)
+    enhance_strength=$(echo $enhance_val | cut -d' ' -f2)
+    echo "Evaluating enhanced $model_name with $task, where enhance_cn_num=${enhance_cn_num}, enhance_strength=${enhance_strength}"
+    python src/IG/3_enhance_and_evaluate_with_harness.py \
+        --model_path $model_path \
+        --cn_dir results/cn/IG/gsm8k_earlier_incorrect_200 \
+        --output_dir eval_results/dev_results/IG/${task}_harness_nohup_qwen_1024_earlier_correct_200_full/outputs \
+        --metric_dir eval_results/dev_results/IG/${task}_harness_nohup_qwen_1024_earlier_correct_200_full/metrics \
         --model_name $model_name \
         --gpu_id $gpu_id \
         --max_seq_length 500 \

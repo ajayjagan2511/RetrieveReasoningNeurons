@@ -1,0 +1,16 @@
+Percentage of Neurons: 2.75, Enhancement Rate: 1.75, Accuracy (flexible-extract): 0.8316906747536013, Accuracy (strict-match): 0.3912054586808188, Custom Accuracy: 0.8589
+Percentage of Neurons: 2.0, Enhancement Rate: 2.25, Accuracy (flexible-extract): 0.8369977255496588, Accuracy (strict-match): 0.39196360879454134, Custom Accuracy: 0.8589
+Percentage of Neurons: 2.0, Enhancement Rate: 2.5, Accuracy (flexible-extract): 0.8430629264594389, Accuracy (strict-match): 0.378316906747536, Custom Accuracy: 0.8623
+Percentage of Neurons: 2.75, Enhancement Rate: 2.0, Accuracy (flexible-extract): 0.846095526914329, Accuracy (strict-match): 0.3934799090219864, Custom Accuracy: 0.8689
+Percentage of Neurons: 2.75, Enhancement Rate: 2.25, Accuracy (flexible-extract): 0.844579226686884, Accuracy (strict-match): 0.38514025777103866, Custom Accuracy: 0.8645
+Percentage of Neurons: 2.25, Enhancement Rate: 2.0, Accuracy (flexible-extract): 0.8415466262319939, Accuracy (strict-match): 0.4086429112964367, Custom Accuracy: 0.8669
+Percentage of Neurons: 2.25, Enhancement Rate: 2.25, Accuracy (flexible-extract): 0.8369977255496588, Accuracy (strict-match): 0.4071266110689917, Custom Accuracy: 0.8582
+Percentage of Neurons: 2.0, Enhancement Rate: 1.75, Accuracy (flexible-extract): 0.8203184230477635, Accuracy (strict-match): 0.3949962092494314, Custom Accuracy: 0.8504
+Percentage of Neurons: 2.0, Enhancement Rate: 2.0, Accuracy (flexible-extract): 0.8316906747536013, Accuracy (strict-match): 0.3912054586808188, Custom Accuracy: 0.8592
+Percentage of Neurons: 2.25, Enhancement Rate: 1.75, Accuracy (flexible-extract): 0.8407884761182715, Accuracy (strict-match): 0.4048521607278241, Custom Accuracy: 0.8634
+Percentage of Neurons: 2.25, Enhancement Rate: 2.5, Accuracy (flexible-extract): 0.844579226686884, Accuracy (strict-match): 0.40561031084154664, Custom Accuracy: 0.8637
+Percentage of Neurons: 2.75, Enhancement Rate: 2.5, Accuracy (flexible-extract): 0.8377558756633814, Accuracy (strict-match): 0.37907505686125853, Custom Accuracy: 0.8613
+Percentage of Neurons: 2.5, Enhancement Rate: 2.0, Accuracy (flexible-extract): 0.8392721758908264, Accuracy (strict-match): 0.4040940106141016, Custom Accuracy: 0.8689
+Percentage of Neurons: 2.5, Enhancement Rate: 1.75, Accuracy (flexible-extract): 0.8301743745261562, Accuracy (strict-match): 0.3904473085670963, Custom Accuracy: 0.862
+Percentage of Neurons: 2.5, Enhancement Rate: 2.25, Accuracy (flexible-extract): 0.8362395754359363, Accuracy (strict-match): 0.38817285822592873, Custom Accuracy: 0.8578
+Percentage of Neurons: 2.5, Enhancement Rate: 2.5, Accuracy (flexible-extract): 0.8324488248673237, Accuracy (strict-match): 0.39196360879454134, Custom Accuracy: 0.8515
