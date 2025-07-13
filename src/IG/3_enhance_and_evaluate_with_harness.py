@@ -349,7 +349,6 @@ def main():
         # Dynamically set YAML path based on task
         if args.task == "minerva_math_algebra":
             task_yaml = "/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/minerva_math/minerva_math_algebra.yaml"
-            # Custom patch for minerva_math_algebra: directly update max_tokens in generation_kwargs as text
             if args.use_vllm:
                 # Read YAML as text
                 with open(task_yaml, 'r') as f:
@@ -384,22 +383,33 @@ def main():
                 with open(task_yaml, 'w') as f:
                     f.writelines(new_lines)
                 logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (text-patched for custom YAML)")
+        elif args.task == "mmlu" and args.use_vllm:
+            import glob
+            import yaml
+            mmlu_dir = "/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/mmlu/"
+            yaml_files = glob.glob(os.path.join(mmlu_dir, "*.yaml"))
+            for task_yaml in yaml_files:
+                with open(task_yaml, 'r') as f:
+                    data = yaml.safe_load(f)
+                if 'max_tokens' in data:
+                    del data['max_tokens']
+                if 'generation_kwargs' not in data or data['generation_kwargs'] is None:
+                    data['generation_kwargs'] = {}
+                data['generation_kwargs']['max_tokens'] = args.max_new_tokens
+                with open(task_yaml, 'w') as f:
+                    yaml.dump(data, f, default_flow_style=False, sort_keys=False)
+            logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in all MMLU YAMLs")
         else:
             task_yaml = f"/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/{args.task}/{args.task}.yaml"
             if args.use_vllm:
                 import yaml
-                # Read YAML
                 with open(task_yaml, 'r') as f:
                     data = yaml.safe_load(f)
-                # Remove max_tokens from root if present
                 if 'max_tokens' in data:
                     del data['max_tokens']
-                # Ensure generation_kwargs exists
                 if 'generation_kwargs' not in data or data['generation_kwargs'] is None:
                     data['generation_kwargs'] = {}
-                # Set max_tokens only inside generation_kwargs
                 data['generation_kwargs']['max_tokens'] = args.max_new_tokens
-                # Write YAML back
                 with open(task_yaml, 'w') as f:
                     yaml.dump(data, f, default_flow_style=False, sort_keys=False)
                 logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (removed root max_tokens if present)")
@@ -471,36 +481,39 @@ def main():
     logger.info("--- End of Results Summary ---")
 
     # Custom accuracy evaluation (task-specific)
-    logger.info(f"--- Running custom {args.task} accuracy evaluation ---")
-    harness_output_dir = os.path.join(
-        args.output_dir,
-        output_prefix,
-        f"__tmp__{os.path.basename(temp_model_dir)}"
-    )
-    samples_path = None
-    for fname in os.listdir(harness_output_dir):
-        if fname.startswith("samples") and fname.endswith(".jsonl"):
-            samples_path = os.path.join(harness_output_dir, fname)
-            break
-    if not samples_path:
-        logger.error(f"No samples*.jsonl file found in {harness_output_dir}")
-        custom_acc_path = None
-    else:
-        custom_acc_path = os.path.join(harness_output_dir, "custom_accuracy.txt")
-    try:
-        if samples_path:
-            if args.task == "gsm8k":
-                from IG.utils.eval_gsm8k_custom import evaluate_samples
-            elif args.task == "gsm_plus":
-                from IG.utils.eval_gsm8k_custom import evaluate_samples
-            else:
-                raise NotImplementedError(f"No custom accuracy evaluator for task {args.task}")
-            acc = evaluate_samples(samples_path, custom_acc_path)
-            logger.info(f"Custom {args.task} accuracy: {acc:.4f} (written to {custom_acc_path})")
+    if args.task.lower() != "mmlu":
+        logger.info(f"--- Running custom {args.task} accuracy evaluation ---")
+        harness_output_dir = os.path.join(
+            args.output_dir,
+            output_prefix,
+            f"__tmp__{os.path.basename(temp_model_dir)}"
+        )
+        samples_path = None
+        for fname in os.listdir(harness_output_dir):
+            if fname.startswith("samples") and fname.endswith(".jsonl"):
+                samples_path = os.path.join(harness_output_dir, fname)
+                break
+        if not samples_path:
+            logger.error(f"No samples*.jsonl file found in {harness_output_dir}")
+            custom_acc_path = None
         else:
-            logger.error(f"Custom {args.task} accuracy evaluation skipped due to missing samples*.jsonl file.")
-    except Exception as e:
-        logger.error(f"Custom {args.task} accuracy evaluation failed: {e}")
+            custom_acc_path = os.path.join(harness_output_dir, "custom_accuracy.txt")
+        try:
+            if samples_path:
+                if args.task == "gsm8k":
+                    from IG.utils.eval_gsm8k_custom import evaluate_samples
+                elif args.task == "gsm_plus":
+                    from IG.utils.eval_gsm8k_custom import evaluate_samples
+                else:
+                    raise NotImplementedError(f"No custom accuracy evaluator for task {args.task}")
+                acc = evaluate_samples(samples_path, custom_acc_path)
+                logger.info(f"Custom {args.task} accuracy: {acc:.4f} (written to {custom_acc_path})")
+            else:
+                logger.error(f"Custom {args.task} accuracy evaluation skipped due to missing samples*.jsonl file.")
+        except Exception as e:
+            logger.error(f"Custom {args.task} accuracy evaluation failed: {e}")
+    else:
+        logger.info("Skipping custom accuracy evaluation for MMLU; using harness results only.")
 
     # Aggressive memory cleanup before exiting
     logger.info("***** Final memory cleanup *****")
