@@ -403,16 +403,25 @@ def main():
             task_yaml = f"/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/{args.task}/{args.task}.yaml"
             if args.use_vllm:
                 import yaml
-                with open(task_yaml, 'r') as f:
-                    data = yaml.safe_load(f)
-                if 'max_tokens' in data:
-                    del data['max_tokens']
-                if 'generation_kwargs' not in data or data['generation_kwargs'] is None:
-                    data['generation_kwargs'] = {}
-                data['generation_kwargs']['max_tokens'] = args.max_new_tokens
-                with open(task_yaml, 'w') as f:
-                    yaml.dump(data, f, default_flow_style=False, sort_keys=False)
-                logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (removed root max_tokens if present)")
+                try:
+                    with open(task_yaml, 'r') as f:
+                        data = yaml.load(f, Loader=yaml.FullLoader)
+                except yaml.constructor.ConstructorError:
+                    # Task uses custom classes with !function tags, skip YAML modification
+                    logger.info(f"Task {args.task} uses custom classes, skipping YAML modification")
+                    data = None
+                
+                if data is not None:
+                    if 'max_tokens' in data:
+                        del data['max_tokens']
+                    if 'generation_kwargs' not in data or data['generation_kwargs'] is None:
+                        data['generation_kwargs'] = {}
+                    data['generation_kwargs']['max_tokens'] = args.max_new_tokens
+                    with open(task_yaml, 'w') as f:
+                        yaml.dump(data, f, default_flow_style=False, sort_keys=False)
+                    logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (removed root max_tokens if present)")
+                else:
+                    logger.info(f"Skipped modifying {task_yaml} due to custom class usage")
         
         # Construct the command-line arguments for the harness
         output_prefix = f"{args.task}-{args.model_name}-{args.enhance_cn_num}-{args.enhance_strength}"

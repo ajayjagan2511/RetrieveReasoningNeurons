@@ -112,37 +112,37 @@ echo "$model_path $model_name"
 
 
 
-declare -a enhance_metrics=( 
-    "2 1.75"
-    "2 2"
-    "2 2.25"
-    "2 2.5"
-    "2 2.75"
-    "2.25 1.75"
-    "2.25 2"
-    "2.25 2.25"
-    "2.25 2.5"
-    "2.25 2.75"
-    "2.5 1.75"
-    "2.5 2"
-    "2.5 2.25"
-    "2.5 2.5"
-    "2.5 2.75"
-    "2.75 1.75"
-    "2.75 2"
-    "2.75 2.25"
-    "2.75 2.5"
-    "2.75 2.75"
-)
-
 # declare -a enhance_metrics=( 
-#     "1 1"
+#     "2 1.75"
+#     "2 2"
+#     "2 2.25"
+#     "2 2.5"
+#     "2 2.75"
+#     "2.25 1.75"
+#     "2.25 2"
+#     "2.25 2.25"
+#     "2.25 2.5"
+#     "2.25 2.75"
+#     "2.5 1.75"
+#     "2.5 2"
+#     "2.5 2.25"
+#     "2.5 2.5"
+#     "2.5 2.75"
+#     "2.75 1.75"
+#     "2.75 2"
+#     "2.75 2.25"
+#     "2.75 2.5"
+#     "2.75 2.75"
 # )
+
+declare -a enhance_metrics=( 
+    "3 3"
+)
 
 
 for enhance_val in "${enhance_metrics[@]}"; do
     # Split the string into two values
-    task="mmlu"
+    task="gsm8k"
     enhance_cn_num=$(echo $enhance_val | cut -d' ' -f1)
     enhance_strength=$(echo $enhance_val | cut -d' ' -f2)
     echo "Evaluating enhanced $model_name with $task, where enhance_cn_num=${enhance_cn_num}, enhance_strength=${enhance_strength}"
