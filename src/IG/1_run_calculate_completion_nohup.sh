@@ -41,15 +41,50 @@ gpu_id=0
 
 
 
+# python src/IG/1_calculate_attribution.py \
+#     --model_path Qwen/Qwen2.5-14B-Instruct \
+#     --data_path data/gsm8k/gsm8k-qwen-2.5-14b-instruct-earlier-incorrect_final.jsonl \
+#     --model_name qwen-2.5-14b-instruct \
+#     --dataset_name gsm8k \
+#     --output_dir results/attribution/IG/gsm8k_earlier_incorrect_200 \
+#     --gpu_id $gpu_id \
+#     --max_seq_length 256 \
+#     --batch_size 10 \
+#     --combine_method "avg" \
+#     --max_new_tokens 128 \
+#     --batch_size_per_inference 10 \
+#     --mlp_proj_type "down_proj" \
+#     --num_layers_analyze 16
+
+
+
+# python src/IG/1_calculate_attribution.py \
+#     --model_path meta-llama/Llama-3.1-8B-Instruct \
+#     --data_path data/gsm8k/gsm8k-qwen-2.5-14b-instruct-earlier-incorrect_final.jsonl \
+#     --model_name llama-3.1-8b-instruct \
+#     --dataset_name gsm8k \
+#     --output_dir results/attribution/IG/llama3.1/gsm8k_earlier_incorrect_200 \
+#     --gpu_id $gpu_id \
+#     --max_seq_length 256 \
+#     --step 10 \
+#     --batch_size 40 \
+#     --combine_method "avg" \
+#     --max_new_tokens 128 \
+#     --batch_size_per_inference 10 \
+#     --mlp_proj_type "down_proj" \
+#     --num_layers_analyze 16
+
+
 python src/IG/1_calculate_attribution.py \
-    --model_path Qwen/Qwen2.5-14B-Instruct \
+    --model_path Qwen/Qwen3-4B \
     --data_path data/gsm8k/gsm8k-qwen-2.5-14b-instruct-earlier-incorrect_final.jsonl \
-    --model_name qwen-2.5-14b-instruct \
+    --model_name qwen3-4b \
     --dataset_name gsm8k \
-    --output_dir results/attribution/IG/gsm8k_earlier_incorrect_200 \
+    --output_dir results/attribution/IG/qwen3/gsm8k_earlier_incorrect_200 \
     --gpu_id $gpu_id \
     --max_seq_length 256 \
-    --batch_size 10 \
+    --step 10 \
+    --batch_size 100 \
     --combine_method "avg" \
     --max_new_tokens 128 \
     --batch_size_per_inference 10 \

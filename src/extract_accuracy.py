@@ -26,7 +26,7 @@ def extract_data_from_directory(input_dir: str) -> List[Dict[str, Any]]:
     results = []
     # Regex to capture the percentage of neurons (x) and enhancement rate (y)
     # from the directory name. Supports both qwen and llama model patterns.
-    dir_pattern = re.compile(r'(gsm8k|gsm_plus)-(?:qwen-2\.5-14b-instruct|llama-2-7b-chat)-([\d\.]+)-([\d\.]+)')
+    dir_pattern = re.compile(r'(gsm8k|gsm_plus)-(?:qwen-2\.5-14b-instruct|llama-2-7b-chat|llama-3.1-8b-instruct|qwen3-4b)-([\d\.]+)-([\d\.]+)')
 
     # os.walk efficiently traverses the directory tree.
     for root, dirs, files in os.walk(input_dir):
@@ -145,4 +145,4 @@ if __name__ == '__main__':
     # python process_results.py /path/to/your/input_directory /path/to/your/output_directory
     main()
 
-# python extract_accuracy.py --input_dir ../eval_results/dev_results/IG/gsm8k_harness_nohup_qwen_1024_earlier_incorrect_200_full/outputs --out_dir ../plots/accuracy_graphs/IG_qwen_1024_gsm8k_earlier_incorrect_200_full
+# python extract_accuracy.py --input_dir ../eval_results/dev_results/IG/gsm8k_harness_nohup_qwen3-4b_1024_earlier_correct_200_full_1/outputs --out_dir ../plots/accuracy_graphs/IG_qwen3-4b_1024_gsm8k_earlier_incorrect_200_full_smaller

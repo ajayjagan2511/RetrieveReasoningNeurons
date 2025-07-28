@@ -10,7 +10,7 @@
 #SBATCH --time=5:00:00
 
 PROJECT_DIR="/home/ajayjagan2511/retrieve_COT_neurons"
-TARGET_GPU_ID="3"
+TARGET_GPU_ID="0"
 cd $PROJECT_DIR
 export PYTHONPATH="${PROJECT_DIR}:${PYTHONPATH}"
 
@@ -40,7 +40,7 @@ nvidia-smi
 gpu_id=0
 
 python src/IG/2_get_cns.py \
-    --result_dir results/attribution/IG/gsm8k_earlier_incorrect_200\
-    --cn_dir results/cn/IG/gsm8k_earlier_incorrect_200\
-    --model_name qwen-2.5-14b-instruct \
+    --result_dir results/attribution/IG/qwen3/gsm8k_earlier_incorrect_200\
+    --cn_dir results/cn/IG/qwen3-4b/gsm8k_earlier_incorrect_200\
+    --model_name qwen3-4b \
     --dataset_name gsm8k

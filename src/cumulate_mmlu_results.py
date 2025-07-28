@@ -50,7 +50,7 @@ def main():
     input_dir = args.input_dir
     output_dir = args.output_dir
     # Corrected regex pattern (remove double backslashes)
-    pattern = re.compile(r"mmlu-qwen-2\.5-14b-instruct-(?P<x>[\d\.]+)-(?P<y>[\d\.]+)")
+    pattern = re.compile(r"mmlu-(qwen-2\.5-14b-instruct|llama-3\.1-8b-instruct|qwen3-4b)-(?P<x>[\d\.]+)-(?P<y>[\d\.]+)")
     rows = []
     print(f"Scanning input_dir: {input_dir}")
     for subdir in os.listdir(input_dir):
@@ -98,4 +98,4 @@ def main():
 if __name__ == "__main__":
     main()
 
-# python cumulate_mmlu_results.py --input_dir ../eval_results/dev_results/IG/mmlu_harness_nohup_qwen_1024_earlier_correct_200_full/outputs --output_dir ../plots/tables
+# python cumulate_mmlu_results.py --input_dir ../eval_results/dev_results/IG/mmlu_harness_nohup_qwen3-4b_1024_earlier_correct_200_full/outputs --output_dir ../plots/tables/qwen3-4b

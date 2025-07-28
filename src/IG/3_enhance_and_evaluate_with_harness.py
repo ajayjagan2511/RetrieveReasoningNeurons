@@ -4,6 +4,8 @@ import os
 import sys
 import subprocess
 import tempfile
+import glob
+import yaml
 import json
 
 # Core libraries for computation
@@ -384,8 +386,6 @@ def main():
                     f.writelines(new_lines)
                 logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in {task_yaml} (text-patched for custom YAML)")
         elif args.task == "mmlu" and args.use_vllm:
-            import glob
-            import yaml
             mmlu_dir = "/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/mmlu/"
             yaml_files = glob.glob(os.path.join(mmlu_dir, "*.yaml"))
             for task_yaml in yaml_files:
@@ -399,10 +399,27 @@ def main():
                 with open(task_yaml, 'w') as f:
                     yaml.dump(data, f, default_flow_style=False, sort_keys=False)
             logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in all MMLU YAMLs")
+        elif args.task == "hellaswag" and args.use_vllm:
+            yaml_files = "/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.1/site-packages/lm_eval/tasks/hellaswag/hellaswag.yaml"
+            # Check for custom tags before loading YAML
+            with open(yaml_files, 'r') as f:
+                yaml_text = f.read()
+            if "!function" in yaml_text or "!" in yaml_text:
+                logger.info(f"Task {args.task} uses custom tags, skipping YAML modification")
+            else:
+                with open(yaml_files, 'r') as f:
+                    data = yaml.safe_load(f)
+                if 'max_tokens' in data:
+                    del data['max_tokens']
+                if 'generation_kwargs' not in data or data['generation_kwargs'] is None:
+                    data['generation_kwargs'] = {}
+                data['generation_kwargs']['max_tokens'] = args.max_new_tokens
+                with open(yaml_files, 'w') as f:
+                    yaml.dump(data, f, default_flow_style=False, sort_keys=False)
+                logger.info(f"Set generation_kwargs.max_tokens: {args.max_new_tokens} in hellaswag YAML")
         else:
             task_yaml = f"/home/ajayjagan2511/miniconda3/envs/IRCAN/lib/python3.12/site-packages/lm_eval/tasks/{args.task}/{args.task}.yaml"
             if args.use_vllm:
-                import yaml
                 try:
                     with open(task_yaml, 'r') as f:
                         data = yaml.load(f, Loader=yaml.FullLoader)
@@ -490,7 +507,7 @@ def main():
     logger.info("--- End of Results Summary ---")
 
     # Custom accuracy evaluation (task-specific)
-    if args.task.lower() != "mmlu":
+    if args.task.lower() not in ("mmlu","hellaswag"):
         logger.info(f"--- Running custom {args.task} accuracy evaluation ---")
         harness_output_dir = os.path.join(
             args.output_dir,
@@ -522,7 +539,7 @@ def main():
         except Exception as e:
             logger.error(f"Custom {args.task} accuracy evaluation failed: {e}")
     else:
-        logger.info("Skipping custom accuracy evaluation for MMLU; using harness results only.")
+        logger.info("Skipping custom accuracy evaluation for MMLU/Hellaswag; using harness results only.")
 
     # Aggressive memory cleanup before exiting
     logger.info("***** Final memory cleanup *****")

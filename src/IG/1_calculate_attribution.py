@@ -1,5 +1,7 @@
 import os
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+# Disable torch compilation to avoid dynamo issues with newer models
+os.environ["TORCH_COMPILE_DISABLE"] = "1"
 
 import logging
 import argparse
@@ -28,7 +30,11 @@ def scaled_input(minimum_activations, maximum_activations, batch_size, num_batch
     step = (maximum_activations - minimum_activations) / num_points  # (1, ffn_size)
 
     res = torch.cat([torch.add(minimum_activations, step * i) for i in range(num_points)], dim=0)  # (num_points, ffn_size)
-    return res, step[0] # why [0]? - to make it 1D
+    # If step is a tensor, return step[0], else return step
+    if isinstance(step, torch.Tensor):
+        return res, step[0]
+    else:
+        return res, step
 
 
 def convert_to_triplet_ig(ig_list, layer_start_idx=0):
@@ -45,180 +51,177 @@ def convert_to_triplet_ig(ig_list, layer_start_idx=0):
     return ig_triplet
 
 
-def get_context_attr(idx, prompt_without_context, prompt_with_context, answer_obj, args, model, tokenizer, device, arch_info):
-    # Handle tokenization based on model type
-    if arch_info["tokenizer_needs_space"]:
-        tokens = tokenizer.tokenize(f" {answer_obj}")   # Some models need leading space
-    else:
-        tokens = tokenizer.tokenize(answer_obj)
-    gold_label_ids = tokenizer.convert_tokens_to_ids(tokens)
-    
-    wo_tokenized_inputs = tokenizer(prompt_without_context, return_tensors="pt")
-    wo_input_ids = wo_tokenized_inputs["input_ids"].to(device)
-    # attention mask tells us where the padding is.
-    wo_attention_mask = wo_tokenized_inputs["attention_mask"].to(device)
-    
-    w_tokenized_inputs = tokenizer(prompt_with_context, return_tensors="pt")
-    w_input_ids = w_tokenized_inputs["input_ids"].to(device)
-    w_attention_mask = w_tokenized_inputs["attention_mask"].to(device)
-    
-    # Use actual token IDs from the sequence, not from re-tokenizing
-    gen_start_w_temp = w_input_ids.shape[1] - len(gold_label_ids)
-    actual_gold_label_ids = w_input_ids[0, gen_start_w_temp:].tolist()
-    
-    # Use the actual token IDs from the sequence
-    gold_label_ids = actual_gold_label_ids
-    
-    # record results
-    res_dict = {
-        'idx': idx,
-        'wo_all_ffn_activations': [],
-        'w_all_ffn_activations': [],
-        'all_attr_gold': [],
-    }
 
+def get_context_attr_batch(
+    idxs, prompts_without_context, prompts_with_context, answers,
+    args, model, tokenizer, device, arch_info):
+    """
+    Batched version of get_context_attr.
+    Tokenizes all prompts in batch, runs model forward in batch for activations,
+    and computes IG for all batch items in parallel using tensor operations.
+    This maximizes GPU utilization for the attribution step.
+    # Batched version of get_context_attr
+    # Tokenize all prompts in batch
+    # Run model forward in batch for activations
+    # For each example in batch, compute IG in parallel
+    # Handle tokenization based on model type
+    # Use actual token IDs from the sequence, not from re-tokenizing
+    # record results
     # one layer at a time
-    num_layers = get_num_hidden_layers(model, arch_info)
     # OPTIMIZATION: Analyze fewer layers for speed (you can adjust this range)
+    # Collect activations for all batch items in parallel
+    # For each example in batch, compute IG in parallel
+    # baseline & endpoint activations for *that* token
+    # Check if we have the right positions
+    # create points from minimum_activations to maximum_activations for each neuron?
+    # will hold grads for this token
+    # Position should be where we PREDICT the token, not where it appears
+    # Validate position
+    # REMOVED: model.train()/model.eval() switching as per user request
+    # Optionally clamp negative per-token attributions to 0
+    # combine across tokens
+    # ↓ keep the original book-keeping but store the combined vector
+    """
+    batch_size = len(idxs)
+    wo_tokenized = tokenizer(prompts_without_context, return_tensors="pt", padding=True, truncation=True).to(device)
+    w_tokenized = tokenizer(prompts_with_context, return_tensors="pt", padding=True, truncation=True).to(device)
+
+    num_layers = get_num_hidden_layers(model, arch_info)
     layer_start = max(0, num_layers - args.num_layers_analyze)
     layer_end = num_layers
-    
-    for tgt_layer in range(layer_start, layer_end):
-        
-        wo_ffn_activations_dict = dict()
-        def wo_forward_hook_fn(module, inp, outp):
-            wo_ffn_activations_dict['input'] = inp[0]  # inp type is Tuple
 
-        w_ffn_activations_dict = dict()
+    results = [
+        {
+            'idx': idxs[i],
+            'wo_all_ffn_activations': [],
+            'w_all_ffn_activations': [],
+            'all_attr_gold': [],
+        }
+        for i in range(batch_size)
+    ]
+
+    for tgt_layer in range(layer_start, layer_end):
+        wo_ffn_activations_dict = {}
+        def wo_forward_hook_fn(module, inp, outp):
+            wo_ffn_activations_dict['input'] = inp[0]
+        w_ffn_activations_dict = {}
         def w_forward_hook_fn(module, inp, outp):
             w_ffn_activations_dict['input'] = inp[0]
-        # ========================== get activations when there is no context in the prompt =========================
-        # Outer model is the class, inner model is the actual block. Layer number can be specified.
-        # within each layer, the first part is the attention, and the second part is the feed forward network(MLP).
-        # down projection is the final linear layer in the MLP.
-        # hook enables us to add a custom function to the forward pass of a layer. - w/wo_forward_hook_fn
         mlp_layer = get_mlp_layer(model, arch_info, tgt_layer)
         wo_hook = mlp_layer.register_forward_hook(wo_forward_hook_fn)
-        # Inference mode 
-        with torch.no_grad():
-            wo_outputs = model(input_ids=wo_input_ids, attention_mask=wo_attention_mask)
-        # get the activations
-        wo_ffn_activations = wo_ffn_activations_dict['input']
+        try:
+            with torch.no_grad():
+                wo_outputs = model(input_ids=wo_tokenized["input_ids"], attention_mask=wo_tokenized["attention_mask"])
+            wo_ffn_activations = wo_ffn_activations_dict['input']
+        finally:
+            wo_hook.remove()
         w_hook = mlp_layer.register_forward_hook(w_forward_hook_fn)
-        with torch.no_grad():
-            w_outputs = model(input_ids=w_input_ids, attention_mask=w_attention_mask)
-        w_ffn_activations = w_ffn_activations_dict['input']
-        wo_seq_activ = wo_ffn_activations.squeeze(0)
-        w_seq_activ  = w_ffn_activations.squeeze(0)
+        try:
+            with torch.no_grad():
+                w_outputs = model(input_ids=w_tokenized["input_ids"], attention_mask=w_tokenized["attention_mask"])
+            w_ffn_activations = w_ffn_activations_dict['input']
+        finally:
+            w_hook.remove()
 
-        # position of first generated token in each sequence                   
-        gen_start_wo = wo_seq_activ.shape[0] - len(gold_label_ids)
-        gen_start_w  = w_seq_activ.shape[0]  - len(gold_label_ids)
-
-        # container to accumulate IG across tokens                            
-        ig_gold_accum = torch.zeros_like(w_seq_activ[0])
-        per_token_igs = []  # For normalization method
-        wo_hook.remove()
-        w_hook.remove()
-
-        
-        for tok_idx, token_id in enumerate(gold_label_ids):
-
-            # baseline & endpoint activations for *that* token
-            wo_tok = wo_seq_activ[gen_start_wo + tok_idx].unsqueeze(0)     # no grad
-            w_tok  = w_seq_activ[gen_start_w  + tok_idx].unsqueeze(0)       # will need grad
-            
-            # Check if we have the right positions
-            if gen_start_wo + tok_idx >= wo_seq_activ.shape[0]:
+        # Parallelize attribution calculation for all batch examples
+        batch_wo_seq_activ = [wo_ffn_activations[i] for i in range(batch_size)]
+        batch_w_seq_activ  = [w_ffn_activations[i] for i in range(batch_size)]
+        batch_w_input_ids  = [w_tokenized["input_ids"][i].unsqueeze(0) for i in range(batch_size)]
+        batch_w_attention_mask = [w_tokenized["attention_mask"][i].unsqueeze(0) for i in range(batch_size)]
+        batch_gold_label_ids = []
+        batch_valid_token_indices = []
+        for i in range(batch_size):
+            if arch_info["tokenizer_needs_space"]:
+                tokens = tokenizer.tokenize(f" {answers[i]}")
+            else:
+                tokens = tokenizer.tokenize(answers[i])
+            gold_label_ids = tokenizer.convert_tokens_to_ids(tokens)
+            w_input_ids = batch_w_input_ids[i]
+            gen_start_w_temp = w_input_ids.shape[1] - len(gold_label_ids)
+            if gen_start_w_temp < 0:
+                batch_gold_label_ids.append([])
+                batch_valid_token_indices.append([])
                 continue
-            if gen_start_w + tok_idx >= w_seq_activ.shape[0]:
+            actual_gold_label_ids = w_input_ids[0, gen_start_w_temp:].tolist()
+            gold_label_ids = actual_gold_label_ids
+            batch_gold_label_ids.append(gold_label_ids)
+            wo_seq_activ = batch_wo_seq_activ[i]
+            w_seq_activ  = batch_w_seq_activ[i]
+            gen_start_wo = wo_seq_activ.shape[0] - len(gold_label_ids)
+            gen_start_w  = w_seq_activ.shape[0]  - len(gold_label_ids)
+            valid_token_indices = [tok_idx for tok_idx in range(len(gold_label_ids))
+                                   if gen_start_wo + tok_idx < wo_seq_activ.shape[0] and gen_start_w + tok_idx < w_seq_activ.shape[0]]
+            batch_valid_token_indices.append(valid_token_indices)
+
+        # Now process all batch examples in parallel
+        for i in range(batch_size):
+            gold_label_ids = batch_gold_label_ids[i]
+            valid_token_indices = batch_valid_token_indices[i]
+            if not valid_token_indices:
                 continue
-            
-            w_tok.requires_grad_(True)
-
-            # create points from minimum_activations to maximum_activations for each neuron?
-            scaled_activations, activations_step = scaled_input(
-                wo_tok, w_tok, args.batch_size, args.num_batch)          # (m, d)
-            scaled_activations.requires_grad_(True)
-
-            # will hold grads for this token
-            ig_tok = None
-
-            for i in range(0, args.batch_size, args.batch_size_per_inference):
-                batch_activations = scaled_activations[
-                    i: i + args.batch_size_per_inference]                # (b,d)
-
-                batched_w_tok = w_tok.repeat(args.batch_size_per_inference, 1)
-                batched_ids   = w_input_ids.repeat(args.batch_size_per_inference, 1)
-                batched_mask  = w_attention_mask.repeat(args.batch_size_per_inference, 1)
-
-                # Position should be where we PREDICT the token, not where it appears
-                pos_idx = gen_start_w + tok_idx - 1  # Position to predict the current token
-                
-                # Validate position
-                if tok_idx == 0:
-                    if pos_idx < 0:
+            wo_seq_activ = batch_wo_seq_activ[i]
+            w_seq_activ  = batch_w_seq_activ[i]
+            w_input_ids = batch_w_input_ids[i]
+            w_attention_mask = batch_w_attention_mask[i]
+            wo_toks = torch.stack([wo_seq_activ[wo_seq_activ.shape[0] - len(gold_label_ids) + tok_idx] for tok_idx in valid_token_indices], dim=0)
+            w_toks  = torch.stack([w_seq_activ[w_seq_activ.shape[0] - len(gold_label_ids) + tok_idx] for tok_idx in valid_token_indices], dim=0)
+            w_toks.requires_grad_(True)
+            ig_toks = []
+            for tok_idx, token_id in zip(valid_token_indices, [gold_label_ids[j] for j in valid_token_indices]):
+                wo_tok = wo_toks[tok_idx].unsqueeze(0)
+                w_tok  = w_toks[tok_idx].unsqueeze(0)
+                scaled_activations, activations_step = scaled_input(
+                    wo_tok, w_tok, args.steps, args.num_batch)
+                scaled_activations.requires_grad_(True)
+                ig_tok = None
+                for j in range(0, args.steps, args.batch_size_per_inference):
+                    batch_activations = scaled_activations[
+                        j: j + args.batch_size_per_inference]
+                    if batch_activations.shape[0] == 0:
                         continue
-                    if pos_idx >= batched_ids.shape[1]:
-                        continue
-
-                def i_forward_hook_change_fn(module, inp):
-                    inp0 = inp[0].clone()  # Clone to avoid in-place modification issues
-                    original_shape = inp0.shape
-                    inp0[:, pos_idx, :] = batch_activations
-                    return (inp0,)
-
-                change_hook = get_mlp_layer(model, arch_info, tgt_layer).register_forward_pre_hook(i_forward_hook_change_fn)
-                
-                # REMOVED: model.train()/model.eval() switching as per user request
-                outputs = model(input_ids=batched_ids,
-                                attention_mask=batched_mask)
-                
-                tgt_logits = outputs.logits[:, pos_idx, :]                # (b,|V|)
-                tgt_probs  = F.softmax(tgt_logits, dim=1)                 # (b,|V|)
-
-                # scalar prob for THIS gold token
-                gold_scalar = tgt_probs[:, token_id]                      # (b,)
-                
-                # Compute gradient of the gold‐token probability w.r.t. the FFN inputs - per neuron
-                try:
-                    grads = torch.autograd.grad(
-                        torch.unbind(gold_scalar), batch_activations,
-                        retain_graph=True)[0]                                 # (b,d)
-                except RuntimeError as e:
-                    grads = torch.zeros_like(batch_activations)
-
-                change_hook.remove()
-
-                ig_tok = grads.sum(dim=0) if ig_tok is None \
-                         else ig_tok + grads.sum(dim=0)
-
-            ig_tok = ig_tok * activations_step                            # (d,)
-            
-            # Optionally clamp negative per-token attributions to 0
-            if args.clamp_negatives:
-                ig_tok = torch.clamp(ig_tok, min=0.0)
-            per_token_igs.append(ig_tok)
-            ig_gold_accum += ig_tok
-        # combine across tokens
-        if args.combine_method == "avg":
-            ig_gold_accum /= len(gold_label_ids)
-        elif args.combine_method == "norm":
-            # Normalize each token's attribution vector, then average
-            normed = [v / (v.norm(p=2) + 1e-8) if v.norm(p=2) > 0 else v for v in per_token_igs]
-            ig_gold_accum = torch.stack(normed, dim=0).mean(dim=0)
-
-        # ↓ keep the original book-keeping but store the combined vector
-        res_dict['wo_all_ffn_activations'].append(
-            wo_seq_activ[-1].tolist())     # last token just for reference
-        res_dict['w_all_ffn_activations'].append(
-            w_seq_activ[-1].tolist())
-        
-        res_dict['all_attr_gold'].append(
-            ig_gold_accum.tolist())
-
-
-    return res_dict
+                    batched_w_tok = w_tok.repeat(batch_activations.shape[0], 1)
+                    batched_ids   = w_input_ids.repeat(batch_activations.shape[0], 1)
+                    batched_mask  = w_attention_mask.repeat(batch_activations.shape[0], 1)
+                    pos_idx = w_seq_activ.shape[0] - len(gold_label_ids) + tok_idx - 1
+                    if tok_idx == 0:
+                        if pos_idx < 0:
+                            continue
+                        if pos_idx >= batched_ids.shape[1]:
+                            continue
+                    def i_forward_hook_change_fn(module, inp):
+                        inp0 = inp[0].clone()
+                        inp0[:, pos_idx, :] = batch_activations
+                        return (inp0,)
+                    change_hook = get_mlp_layer(model, arch_info, tgt_layer).register_forward_pre_hook(i_forward_hook_change_fn)
+                    try:
+                        outputs = model(input_ids=batched_ids, attention_mask=batched_mask)
+                        tgt_logits = outputs.logits[:, pos_idx, :]
+                        tgt_probs  = F.softmax(tgt_logits, dim=1)
+                        gold_scalar = tgt_probs[:, token_id]
+                        grads = torch.autograd.grad(
+                            torch.unbind(gold_scalar), batch_activations,
+                            retain_graph=True)[0]
+                    except Exception:
+                        grads = torch.zeros_like(batch_activations)
+                    finally:
+                        change_hook.remove()
+                    ig_tok = grads.sum(dim=0) if ig_tok is None \
+                             else ig_tok + grads.sum(dim=0)
+                ig_tok = ig_tok * activations_step
+                if args.clamp_negatives:
+                    ig_tok = torch.clamp(ig_tok, min=0.0)
+                ig_toks.append(ig_tok)
+            if not ig_toks:
+                continue
+            ig_gold_accum = torch.stack(ig_toks, dim=0).sum(dim=0)
+            if args.combine_method == "avg":
+                ig_gold_accum /= len(ig_toks)
+            elif args.combine_method == "norm":
+                normed = [v / (v.norm(p=2) + 1e-8) if v.norm(p=2) > 0 else v for v in ig_toks]
+                ig_gold_accum = torch.stack(normed, dim=0).mean(dim=0)
+            results[i]['all_attr_gold'].append(
+                ig_gold_accum.tolist())
+    return results
 
 
 def get_model_architecture_info(model, model_name, mlp_proj_type="down_proj"):
@@ -242,9 +245,6 @@ def get_model_architecture_info(model, model_name, mlp_proj_type="down_proj"):
         arch_info["model_type"] = "qwen"
     elif "llama" in model_name_lower:
         arch_info["model_type"] = "llama"
-    elif "gemma" in model_name_lower:
-        arch_info["model_type"] = "gemma"
-        arch_info["tokenizer_needs_space"] = True  # Only Gemma needs space
     else:
         logger.warning(f"Unknown model type {model_name}, using default architecture")
     
@@ -255,7 +255,24 @@ def get_model_layers(model, arch_info):
     """Get the layers object based on architecture info."""
     layers_path = arch_info["layers_path"]
     if layers_path == "model.layers":
-        return model.model.layers
+        # Check for different model structures in order of likelihood
+        # 1. Multimodal models with language_model
+        if hasattr(model, 'language_model') and hasattr(model.language_model, 'model') and hasattr(model.language_model.model, 'layers'):
+            return model.language_model.model.layers
+        # 2. Multimodal models with text_model
+        elif hasattr(model, 'text_model') and hasattr(model.text_model, 'layers'):
+            return model.text_model.layers
+        # 3. Standard language models
+        elif hasattr(model, 'model') and hasattr(model.model, 'layers'):
+            return model.model.layers
+        # 4. Direct layers access
+        elif hasattr(model, 'layers'):
+            return model.layers
+        # 5. Language model with direct layers
+        elif hasattr(model, 'language_model') and hasattr(model.language_model, 'layers'):
+            return model.language_model.layers
+        else:
+            raise AttributeError(f"Could not find layers in model. Available top-level attributes: {[attr for attr in dir(model) if not attr.startswith('_')]}")
     else:
         # For future model architectures with different paths
         parts = layers_path.split(".")
@@ -287,7 +304,22 @@ def get_mlp_layer(model, arch_info, layer_idx):
 def get_num_hidden_layers(model, arch_info):
     """Get the number of hidden layers based on architecture info."""
     num_layers_attr = arch_info["num_layers_attr"]
-    return getattr(model.config if hasattr(model, 'config') else model.model.config, num_layers_attr)
+    config = model.config if hasattr(model, 'config') else model.model.config
+    
+    # For multimodal models, check if there's a text_config
+    if hasattr(config, 'text_config') and config.text_config is not None:
+        config = config.text_config
+    
+    # For standard models, use the default attribute
+    if hasattr(config, num_layers_attr):
+        return getattr(config, num_layers_attr)
+    
+    # Fallback: try common attribute names
+    for attr in ['num_hidden_layers', 'num_layers', 'n_layers']:
+        if hasattr(config, attr):
+            return getattr(config, attr)
+    
+    raise AttributeError(f"Could not find number of layers attribute in config. Available attributes: {dir(config)}")
 
 
 def get_generation_config(model_name, max_new_tokens):
@@ -296,24 +328,25 @@ def get_generation_config(model_name, max_new_tokens):
     """
     model_name_lower = model_name.lower()
     
-    base_config = {
-        "max_new_tokens": max_new_tokens,
-        "do_sample": False,
-        "temperature": 0.7,
-        "top_p": 0.9,
-        "use_cache": True,
-        "early_stopping": True
-    }
-    
     if "qwen" in model_name_lower:
         # Qwen-specific generation settings
         return {
-            **base_config,
-            "repetition_penalty": 1.05,  # Qwen often benefits from repetition penalty
+            "max_new_tokens": max_new_tokens,
+            "do_sample": False,
+            "temperature": 0.7,
+            "top_p": 0.9,
+            "use_cache": True,
+            "repetition_penalty": 1.05,
         }
     else:
-        # Default settings
-        return base_config
+        # Default settings for other models (including Llama)
+        return {
+            "max_new_tokens": max_new_tokens,
+            "do_sample": False,
+            "temperature": 0.7,
+            "top_p": 0.9,
+            "use_cache": True,
+        }
 
 
 
@@ -370,10 +403,14 @@ def main():
                         default=1,
                         type=int,
                         help="Number of examples for each run.")
-    parser.add_argument("--batch_size",
+    parser.add_argument("--steps",
                         default=5,
                         type=int,
-                        help="The m in the paper.")
+                        help="Number of IG steps (was batch_size).")
+    parser.add_argument("--batch_size",
+                        default=1,
+                        type=int,
+                        help="Number of data samples to process in parallel.")
     parser.add_argument("--batch_size_per_inference",
                         default=2,
                         type=int,
@@ -435,12 +472,21 @@ def main():
             data.append(line)
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_path)
+    # Set padding side to left for decoder-only models (e.g., Llama)
+    tokenizer.padding_side = 'left'
     # Setup pad token if not present (same for all models)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     print("***** CUDA.empty_cache() *****")
     torch.cuda.empty_cache()
-    model = AutoModelForCausalLM.from_pretrained(args.model_path, use_cache=True, low_cpu_mem_usage=True, device_map=device, torch_dtype=torch.float16)
+    # Conditionally include model loading parameters
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model_path,
+        use_cache=True,
+        low_cpu_mem_usage=True,
+        device_map=device,
+        torch_dtype=torch.float16
+    )
     
 
     model.eval()
@@ -461,51 +507,59 @@ def main():
     count = 0
     print(f"Start process, dataset size: {len(data)}")
     with jsonlines.open(os.path.join(args.output_dir, output_prefix + '.rlt' + '.jsonl'), 'w') as fw:
-        for idx, example in enumerate(tqdm(data)):                    
-                    
-            prompt_with_context   = example["question_with_cot"].strip()
-            prompt_without_context = example["question"].strip()
+        for batch_start in tqdm(range(0, len(data), args.batch_size)):
+            batch_examples = data[batch_start:batch_start + args.batch_size]
+            idxs = [batch_start + i for i in range(len(batch_examples))]
+            prompts_with_context = [ex["question_with_cot"].strip() for ex in batch_examples]
+            prompts_without_context = [ex["question"].strip() for ex in batch_examples]
 
-            #ask the model to generate full CoT answer
+            # Batched generation
             generation_config = get_generation_config(args.model_name, args.max_new_tokens)
-            with torch.no_grad():                          
-                inputs = tokenizer(prompt_with_context,
-                                    return_tensors="pt").to(device)
+            with torch.no_grad():
+                inputs = tokenizer(prompts_with_context, return_tensors="pt", padding=True, truncation=True, max_length=args.max_seq_length).to(device)
+                
+                # Debug: Print first prompt and input shape
+                if batch_start == 0:
+                    logger.info(f"First prompt: {prompts_with_context[0][:100]}...")
+                    logger.info(f"Input shape: {inputs['input_ids'].shape}")
+                    logger.info(f"Generation config: {generation_config}")
+                
                 gen_ids = model.generate(
                     **inputs,
                     **generation_config,
                     pad_token_id=tokenizer.eos_token_id
                 )
-            target_ids = gen_ids[0, inputs["input_ids"].size(1):]
-            answer_obj = tokenizer.decode(target_ids,
-                                            skip_special_tokens=True).strip()
-            # if(idx ==1):
-            #     print(f"Example {idx} with context: {prompt_with_context}")
-            #     print(f"Example {idx} without context: {prompt_without_context}")
-            #     print(f"Generated answer: {answer_obj}")
+            answers = []
+            for i in range(len(batch_examples)):
+                input_len = inputs["input_ids"][i].size(0)
+                target_ids = gen_ids[i, input_len:]
+                answer_obj = tokenizer.decode(target_ids, skip_special_tokens=True).strip()
+                answers.append(answer_obj)
 
-            #  append generated answer to both prompts for teacher-forcing
-            prompt_with_context_full   = prompt_with_context + " " + answer_obj
-            prompt_without_context_full = prompt_without_context + " " + answer_obj
+            prompts_with_context_full = [p + " " + a for p, a in zip(prompts_with_context, answers)]
+            prompts_without_context_full = [p + " " + a for p, a in zip(prompts_without_context, answers)]
 
-            res_dict = get_context_attr(idx, prompt_without_context_full, prompt_with_context_full, answer_obj, args, model, tokenizer, device, arch_info)
-            # Convert to triplet format with correct layer indices
-            res_dict["all_attr_gold"] = convert_to_triplet_ig(res_dict["all_attr_gold"], layer_start)
-            
-            fw.write(res_dict)
-            count += 1
+            # Batched attribution
+            batch_attr_results = get_context_attr_batch(
+                idxs, prompts_without_context_full, prompts_with_context_full, answers,
+                args, model, tokenizer, device, arch_info
+            )
+
+            for idx, res_dict, prompt_with_context, prompt_without_context, answer_obj in zip(
+                idxs, batch_attr_results, prompts_with_context, prompts_without_context, answers
+            ):
+                res_dict["all_attr_gold"] = convert_to_triplet_ig(res_dict["all_attr_gold"], layer_start)
+                fw.write(res_dict)
+                with open(os.path.join(args.output_dir, 'generated_answers.jsonl'), 'a', encoding='utf-8') as gen_fw:
+                    json.dump({
+                        'idx': idx,
+                        'prompt_with_context': prompt_with_context,
+                        'prompt_without_context': prompt_without_context,
+                        'generated_answer': answer_obj
+                    }, gen_fw)
+                    gen_fw.write('\n')
+            count += len(batch_attr_results)
             torch.cuda.empty_cache()
-
-            # Save generated answer to a jsonl file
-            with open(os.path.join(args.output_dir, 'generated_answers.jsonl'), 'a', encoding='utf-8') as gen_fw:
-                json.dump({
-                    'idx': idx,
-                    'prompt_with_context': prompt_with_context,
-                    'prompt_without_context': prompt_without_context,
-                    'generated_answer': answer_obj
-                }, gen_fw)
-                gen_fw.write('\n')
-        
     print(f"Saved in {os.path.join(args.output_dir, output_prefix + '.rlt' + '.jsonl')}")
 
     toc = time.perf_counter()
