@@ -231,6 +231,12 @@ def main():
                         default="gsm8k",
                         type=str,
                         help="Task name for evaluation (e.g., gsm8k, gsm_plus)")
+    parser.add_argument("--mode",
+                        default="AS",
+                        type=str,
+                        choices=["AS", "JAS"],
+                        help="Mode for evaluation: AS (Single attribution) or JAS (Joint attribution)")
+
 
     args = parser.parse_args()
 
