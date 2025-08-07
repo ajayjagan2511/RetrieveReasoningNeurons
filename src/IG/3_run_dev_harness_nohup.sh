@@ -57,57 +57,48 @@ echo "$model_path $model_name"
 
 
 
-declare -a enhance_metrics=( 
-    "1 15"
-    "1 20"
-    "1 25"
-    "1 30"
-    "1 35"
-    "1 40"
-    "1 45"
-    "1 50"
-    "2 15"
-    "2 20"
-    "2 25"
-    "2 30"
-    "2 35"
-    "2 40"
-    "2 45"
-    "2 50"
-    "3 15"
-    "3 20"
-    "3 25"
-    "3 30"
-    "3 35"
-    "3 40"
-    "3 45"
-    "3 50"    
+declare -a enhance_metrics=(
+    "1 100"
+    "5 100"
+    "1 125" 
+    "1 150"
+    "1 175"
+    "1 200"
+    "5 125"
+    "5 150"
+    "5 175"
+    "5 200"
+    "10 100"
+    "10 125"
+    "10 150"
+    "10 175"
+    "10 200"
 )
 
 
-for enhance_val in "${enhance_metrics[@]}"; do
-    # Split the string into two values
-    task="gsm8k"
-    enhance_cn_num=$(echo $enhance_val | cut -d' ' -f1)
-    enhance_strength=$(echo $enhance_val | cut -d' ' -f2)
-    echo "Evaluating enhanced $model_name with $task, where enhance_cn_num=${enhance_cn_num}, enhance_strength=${enhance_strength}"
-    python src/IG/3_enhance_and_evaluate_with_harness.py \
-        --model_path $model_path \
-        --cn_dir results/attribution/IG/qwen2.5/JAS/gsm8k_earlier_incorrect_200 \
-        --output_dir eval_results/dev_results/IG/JAS/${task}_harness_nohup_qwen2.5_1024_earlier_correct_200/outputs \
-        --metric_dir eval_results/dev_results/IG/JAS/${task}_harness_nohup_qwen2.5_1024_earlier_correct_200/metrics \
-        --model_name $model_name \
-        --gpu_id $gpu_id \
-        --max_seq_length 500 \
-        --enhance_cn_num ${enhance_cn_num} \
-        --enhance_strength ${enhance_strength} \
-        --max_new_tokens 1024 \
-        --batch_size 1000 \
-        --percentage \
-        --use_vllm \
-        --task $task \
-        --mode JAS
-done
+# for enhance_val in "${enhance_metrics[@]}"; do
+#     # Split the string into two values
+#     task="gsm8k"
+#     enhance_cn_num=$(echo $enhance_val | cut -d' ' -f1)
+#     enhance_strength=$(echo $enhance_val | cut -d' ' -f2)
+#     echo "Evaluating enhanced $model_name with $task, where enhance_cn_num=${enhance_cn_num}, enhance_strength=${enhance_strength}"
+#     python src/IG/3_enhance_and_evaluate_with_harness.py \
+#         --model_path $model_path \
+#         --cn_dir results/attribution/IG/qwen2.5/JAS-new/gsm8k_earlier_incorrect_200 \
+#         --output_dir eval_results/dev_results/IG/JAS-new/${task}_harness_nohup_qwen2.5_1024_earlier_correct_200/outputs \
+#         --metric_dir eval_results/dev_results/IG/JAS-new/${task}_harness_nohup_qwen2.5_1024_earlier_correct_200/metrics \
+#         --model_name $model_name \
+#         --gpu_id $gpu_id \
+#         --max_seq_length 500 \
+#         --enhance_cn_num ${enhance_cn_num} \
+#         --enhance_strength ${enhance_strength} \
+#         --max_new_tokens 1024 \
+#         --batch_size 1000 \
+#         --percentage \
+#         --use_vllm \
+#         --task $task \
+#         --mode JAS
+# done
 
 for enhance_val in "${enhance_metrics[@]}"; do
     # Split the string into two values
@@ -117,9 +108,9 @@ for enhance_val in "${enhance_metrics[@]}"; do
     echo "Evaluating enhanced $model_name with $task, where enhance_cn_num=${enhance_cn_num}, enhance_strength=${enhance_strength}"
     python src/IG/3_enhance_and_evaluate_with_harness.py \
         --model_path $model_path \
-        --cn_dir results/attribution/IG/qwen2.5/JAS/gsm8k_earlier_incorrect_200 \
-        --output_dir eval_results/dev_results/IG/JAS/${task}_harness_nohup_qwen2.5_1024_earlier_correct_200/outputs \
-        --metric_dir eval_results/dev_results/IG/JAS/${task}_harness_nohup_qwen2.5_1024_earlier_correct_200/metrics \
+        --cn_dir results/attribution/IG/qwen2.5/JAS-new/gsm8k_earlier_incorrect_200 \
+        --output_dir eval_results/dev_results/IG/JAS-new/${task}_harness_nohup_qwen2.5_1024_earlier_correct_200/outputs \
+        --metric_dir eval_results/dev_results/IG/JAS-new/${task}_harness_nohup_qwen2.5_1024_earlier_correct_200/metrics \
         --model_name $model_name \
         --gpu_id $gpu_id \
         --max_seq_length 500 \

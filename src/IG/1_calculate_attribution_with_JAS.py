@@ -181,27 +181,18 @@ def get_jas_path_for_batch_optimized(
     
     # PERFORMANCE LOGGING
     logger.info(f"OPTIMIZATION STATUS:")
-    logger.info(f"  - Layers to analyze: {args.num_layers_analyze} (reduced from 16)")
-    logger.info(f"  - Integration steps: {args.steps} (reduced from 10)")
-    logger.info(f"  - Batch size per inference: {args.batch_size_per_inference} (increased from 10)")
+    logger.info(f"  - Layers to analyze: {args.num_layers_analyze}")
+    logger.info(f"  - Integration steps: {args.steps}")
+    logger.info(f"  - Batch size per inference: {args.batch_size_per_inference}")
     
-    # OPTIMIZATION 1: Pre-extract ALL activations (massive speedup)
+    # Pre-extract ALL activations
     wo_activations, w_activations, wo_tokenized, w_tokenized = get_batched_activations_optimized(
         model, tokenizer, prompts_without_context, prompts_with_context, 
         answers, layer_indices, arch_info, device
     )
     
-    results = [
-        {
-            'idx': idxs[i],
-            'jas_path': [],
-            'jas_score': [],
-            'all_attr_gold': [],
-        }
-        for i in range(batch_size)
-    ]
     
-    # TRUE BATCH PROCESSING: Process all examples simultaneously
+    # Process all examples simultaneously
     all_results = process_batch_examples_parallel(
         idxs, answers, wo_activations, w_activations, wo_tokenized, w_tokenized,
         layer_indices, layer_start, args, model, tokenizer, device, arch_info
@@ -214,7 +205,7 @@ def process_batch_examples_parallel(
     idxs, answers, wo_activations, w_activations, wo_tokenized, w_tokenized,
     layer_indices, layer_start, args, model, tokenizer, device, arch_info):
     """
-    TRUE PARALLEL BATCH PROCESSING: Process all examples simultaneously
+    PARALLEL BATCH PROCESSING: Process all examples simultaneously
     instead of sequentially to achieve real parallelization speedup.
     """
     batch_size = len(idxs)
@@ -437,7 +428,8 @@ def select_best_neuron_optimized(
         # Fix: Handle tensor dimensions properly - tokens are stored as [1, hidden_size]
         wo_token_flat = token_cache['wo_token'].squeeze()  # Remove batch dimension
         w_token_flat = token_cache['w_token'].squeeze()    # Remove batch dimension
-        activation_diff = (w_token_flat - wo_token_flat).abs()
+        # Remove abs() to only select neurons with positive activation increase
+        activation_diff = w_token_flat - wo_token_flat
         token_activation_diffs.append(activation_diff)
     
     # Average activation differences across tokens for filtering
@@ -450,38 +442,48 @@ def select_best_neuron_optimized(
     # Get top-k most promising neurons
     candidate_neurons = torch.topk(avg_activation_diff, top_k).indices
     
-    # CRITICAL FIX: Skip gradient computation - use activation differences as proxy
-    # This eliminates expensive forward passes while maintaining reasonable accuracy
+    # OPTIMIZED JAS COMPUTATION: Reduce candidates and use batch evaluation
+    # Further reduce candidates for computational efficiency
+    final_candidates = min(5, len(candidate_neurons))  # Limit to top 5 for speed
+    top_candidates = candidate_neurons[:final_candidates]
     
+    # Select best neuron using JAS computation
+    
+    # ULTRA-FAST OPTION: If you want maximum speed, uncomment this block and comment out the JAS computation below
+    # best_attribution = -float('inf')
+    # best_neuron = 0
+    # for neuron_idx in top_candidates:
+    #     # Use activation difference as very fast proxy
+    #     neuron_score = avg_activation_diff[neuron_idx].item()
+    #     if neuron_score > best_attribution:
+    #         best_attribution = neuron_score
+    #         best_neuron = neuron_idx.item()
+    # return best_neuron, best_attribution
+    
+    # Use batch evaluation for multiple neurons simultaneously
+    # SPEED OPTIMIZATION: Sample tokens instead of using all tokens
+    max_tokens_to_sample = min(32, len(gold_label_ids))  # Sample max 64 tokens
+    if len(gold_label_ids) > max_tokens_to_sample:
+        # Sample evenly distributed tokens
+        token_indices = torch.linspace(0, len(gold_label_ids)-1, max_tokens_to_sample).long()
+    else:
+        token_indices = torch.arange(len(gold_label_ids))
+        
+    neuron_attributions = evaluate_neuron_batch_token_jas(
+        top_candidates.tolist(), current_layer_idx, analysis_path, integration_cache,
+        gold_label_ids, gen_start_w, w_input_ids, w_attention_mask,
+        token_indices, args.batch_size_per_inference, args, model, device, arch_info
+    )
+    
+    # Use batch evaluation for multiple neurons simultaneously
+    
+    # Find best neuron from batch results
     best_attribution = -float('inf')
     best_neuron = 0
     
-    # PERFORMANCE OPTIMIZATION: Use activation difference heuristic instead of gradients
-    current_cache = integration_cache[current_layer_idx]
-    
-    for neuron_idx in candidate_neurons:
-        # Simple fast evaluation using activation differences as proxy
-        neuron_score = 0.0
-        
-        for token_idx in range(len(gold_label_ids)):
-            token_cache = current_cache[token_idx]
-            # Use activation difference as fast proxy instead of full gradient computation
-            # Fix: Handle tensor dimensions properly - tokens are stored as [1, hidden_size]
-            wo_token_flat = token_cache['wo_token'].squeeze()  # Remove batch dimension
-            w_token_flat = token_cache['w_token'].squeeze()    # Remove batch dimension
-            
-            if neuron_idx < wo_token_flat.shape[0] and neuron_idx < w_token_flat.shape[0]:
-                activation_diff = (w_token_flat[neuron_idx] - wo_token_flat[neuron_idx]).abs().item()
-                neuron_score += activation_diff
-            else:
-                logger.warning(f"Neuron index {neuron_idx} out of bounds for token {token_idx}")
-                continue
-        
-        # Average across tokens
-        neuron_score = neuron_score / len(gold_label_ids)
-        
-        if neuron_score > best_attribution:
-            best_attribution = neuron_score
+    for i, neuron_idx in enumerate(top_candidates):
+        if neuron_attributions[i] > best_attribution:
+            best_attribution = neuron_attributions[i]
             best_neuron = neuron_idx.item()
     
     return best_neuron, best_attribution
@@ -492,58 +494,41 @@ def evaluate_neuron_batch_token_jas(
     gold_label_ids, gen_start_w, w_input_ids, w_attention_mask,
     token_indices, batch_size_per_inference, args, model, device, arch_info):
     """
-    ULTRA-FAST: Evaluate multiple neurons simultaneously across ALL tokens.
-    CRITICAL OPTIMIZATION: Process multiple integration steps in parallel for massive speedup.
+    OPTIMIZED: Evaluate multiple neurons with proper token-wise JAS computation.
+    Process each token separately as JAS requires, but batch multiple neurons together.
     """
     batch_size = len(neuron_batch)
     neuron_attributions = [0.0] * batch_size
     current_cache = integration_cache[current_layer_idx]
-    # For each token, process all neurons in the batch in parallel (true parallelization)
+    
+    # Process each token separately (as required for token-wise JAS)
     for token_idx in token_indices:
         token_cache = current_cache[token_idx.item()]
         scaled_weights = token_cache['scaled_weights']
         weights_step = token_cache['weights_step']
-        # For all neurons, stack interventions for all integration steps
-        total_steps = scaled_weights.shape[0]
-        all_activations = []
+        
+        # For this token, evaluate all neurons in batch
+        token_attributions = []
+        
         for neuron_idx in neuron_batch:
-            acts = torch.zeros_like(scaled_weights)
-            acts[:, neuron_idx] = scaled_weights[:, neuron_idx]
-            all_activations.append(acts)
-        all_activations = torch.stack(all_activations, dim=0).view(-1, scaled_weights.shape[1])
-        all_activations.requires_grad_(True)
-        batched_w_input = w_input_ids.repeat(batch_size * total_steps, 1)
-        batched_w_mask = w_attention_mask.repeat(batch_size * total_steps, 1)
-        def parallel_neuron_hook(module, inp):
-            inp0 = inp[0].clone()
-            for i in range(batch_size):
-                for j in range(total_steps):
-                    batch_idx = i * total_steps + j
-                    if token_idx.item() < inp0.shape[1]:
-                        inp0[batch_idx, token_idx.item(), :] = all_activations[batch_idx]
-            return (inp0,)
-        current_mlp_layer = get_mlp_layer(model, arch_info, current_layer_idx)
-        hook = current_mlp_layer.register_forward_pre_hook(parallel_neuron_hook)
-        try:
-            outputs = model(input_ids=batched_w_input, attention_mask=batched_w_mask)
-            total_loss = 0
-            for gold_idx, gold_token_id in enumerate(gold_label_ids):
-                pos_idx = gen_start_w + gold_idx - 1
-                if pos_idx >= 0 and pos_idx < outputs.logits.shape[1]:
-                    logits = outputs.logits[:, pos_idx, :]
-                    probs = F.softmax(logits, dim=-1)
-                    total_loss += probs[:, gold_token_id].mean()
-            if total_loss > 0:
-                grads = torch.autograd.grad(total_loss, all_activations, retain_graph=True)[0]
-                grads = grads.view(batch_size, total_steps, -1)
-                for i in range(batch_size):
-                    neuron_grad = grads[i, :, neuron_batch[i]]
-                    neuron_attributions[i] += neuron_grad.sum().item() * weights_step[neuron_batch[i]].item()
-        except Exception as e:
-            logger.warning(f"Error in parallel neuron evaluation: {e}")
-            continue
-        finally:
-            hook.remove()
+            if neuron_idx >= scaled_weights.shape[1]:
+                token_attributions.append(0.0)
+                continue
+                
+            # Compute JAS for this neuron at this token position
+            neuron_jas = evaluate_single_neuron_token_jas(
+                neuron_idx, current_layer_idx, analysis_path, integration_cache,
+                scaled_weights, weights_step, gold_label_ids, gen_start_w,
+                w_input_ids, w_attention_mask, batch_size_per_inference, token_idx.item(),
+                args, model, device, arch_info
+            )
+            token_attributions.append(neuron_jas)
+        
+        # Accumulate attributions for each neuron
+        for i, attr in enumerate(token_attributions):
+            neuron_attributions[i] += attr
+    
+    # Average across all tokens
     num_tokens = len(token_indices)
     neuron_attributions = [attr / num_tokens for attr in neuron_attributions]
     return neuron_attributions
@@ -579,19 +564,23 @@ def evaluate_single_neuron_token_jas(
         try:
             outputs = model(input_ids=batched_w_input, attention_mask=batched_w_mask)
             
-            # Compute loss for the specific token only (token-wise JAS)
+            # FIXED: Better loss calculation for the specific token
             total_loss = 0
             token_id = gold_label_ids[token_idx]
-            pos_idx = gen_start_w + token_idx - 1
-            if pos_idx >= 0 and pos_idx < outputs.logits.shape[1]:
+            
+            # Fix position calculation - the gold labels start at gen_start_w
+            pos_idx = gen_start_w + token_idx
+            if pos_idx < outputs.logits.shape[1]:
                 logits = outputs.logits[:, pos_idx, :]
-                probs = F.softmax(logits, dim=-1)
-                total_loss = probs[:, token_id].mean()
+                log_probs = F.log_softmax(logits, dim=-1)
+                # Use negative log likelihood as loss (better for gradients)
+                total_loss = -log_probs[:, token_id].mean()
             
             if total_loss > 0:
                 grads = torch.autograd.grad(total_loss, batch_activations, retain_graph=True)[0]
                 # Only accumulate gradient for the specific neuron we're evaluating
-                layer_grad_accum += grads[:, neuron_idx].sum().item()
+                neuron_grad = grads[:, neuron_idx].sum().item()
+                layer_grad_accum += neuron_grad
         
         except Exception as e:
             logger.warning(f"Error in token-wise JAS neuron evaluation: {e}")
@@ -601,7 +590,9 @@ def evaluate_single_neuron_token_jas(
                 hook.remove()
     
     # Return final attribution for this neuron for this token
-    return layer_grad_accum * weights_step[neuron_idx].item()
+    final_attribution = layer_grad_accum * weights_step[neuron_idx].item()
+    
+    return final_attribution
 
 
 def evaluate_single_neuron_fast(
@@ -801,20 +792,13 @@ def get_batched_activations_optimized(
     """
     Efficiently extract activations for all layers and all examples in minimal forward passes.
     OPTIMIZED: Single hook registration per layer, minimal memory allocation
-    
-    Modified to append answers to BOTH without-context and with-context versions
-    for token-by-token attribution analysis of the answer tokens.
     """
     batch_size = len(prompts_wo)
     
-    # CRITICAL FIX: Append answers to BOTH versions for token-by-token attribution
-    # This allows us to analyze how context affects each answer token specifically
-    prompts_wo_with_answers = [prompt + " " + answer for prompt, answer in zip(prompts_wo, answers)]
-    prompts_w_with_answers = [prompt + " " + answer for prompt, answer in zip(prompts_w, answers)]
-    
-    # Tokenize all at once with answers appended to both versions
-    wo_tokenized = tokenizer(prompts_wo_with_answers, return_tensors="pt", padding=True, truncation=True).to(device)
-    w_tokenized = tokenizer(prompts_w_with_answers, return_tensors="pt", padding=True, truncation=True).to(device)
+    # The prompts already have answers appended; use them directly
+    # Changed to use prompts_wo and prompts_w directly
+    wo_tokenized = tokenizer(prompts_wo, return_tensors="pt", padding=True, truncation=True).to(device)
+    w_tokenized = tokenizer(prompts_w, return_tensors="pt", padding=True, truncation=True).to(device)
     
     # Prepare activation storage with pre-allocated dictionaries
     wo_activations = {}  # {layer_idx: tensor}
