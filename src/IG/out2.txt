@@ -1,10 +1,9 @@
-nohup: ignoring input
 PYTHONPATH: /home/ajayjagan2511/retrieve_COT_neurons:
-Job started at Mon Jul 21 12:47:04 AM CDT 2025
-CUDA_VISIBLE_DEVICES set to: 0
+Job started at Sat Aug 16 03:57:48 PM CDT 2025
+CUDA_VISIBLE_DEVICES set to: 3
 PYTORCH_CUDA_ALLOC_CONF set to: expandable_segments:True
 GPU cache cleared
-Mon Jul 21 00:47:06 2025       
+Sat Aug 16 15:57:50 2025       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 575.57.08              Driver Version: 575.57.08      CUDA Version: 12.9     |
 |-----------------------------------------+------------------------+----------------------+
@@ -13,19 +12,19 @@ Mon Jul 21 00:47:06 2025
 |                                         |                        |               MIG M. |
 |=========================================+========================+======================|
 |   0  NVIDIA H100 NVL                On  |   00000000:01:00.0 Off |                    0 |
-| N/A   22C    P0             58W /  400W |       0MiB /  95830MiB |      0%      Default |
+| N/A   26C    P0             58W /  400W |       0MiB /  95830MiB |      0%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   1  NVIDIA H100 NVL                On  |   00000000:21:00.0 Off |                    0 |
-| N/A   28C    P0             87W /  400W |   73193MiB /  95830MiB |      0%      Default |
+| N/A   31C    P0             85W /  400W |   88738MiB /  95830MiB |      0%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   2  NVIDIA H100 NVL                On  |   00000000:41:00.0 Off |                    0 |
-| N/A   25C    P0             83W /  400W |   79220MiB /  95830MiB |      0%      Default |
+| N/A   29C    P0             84W /  400W |   88679MiB /  95830MiB |      0%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
 |   3  NVIDIA H100 NVL                On  |   00000000:61:00.0 Off |                    0 |
-| N/A   22C    P0             58W /  400W |       0MiB /  95830MiB |      0%      Default |
+| N/A   27C    P0             59W /  400W |       0MiB /  95830MiB |      0%      Default |
 |                                         |                        |             Disabled |
 +-----------------------------------------+------------------------+----------------------+
                                                                                          
@@ -34,18 +33,75 @@ Mon Jul 21 00:47:06 2025
 |  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
 |        ID   ID                                                               Usage      |
 |=========================================================================================|
-|    1   N/A  N/A           37645      C   python                                68330MiB |
-|    1   N/A  N/A          399813      C   python                                  694MiB |
-|    1   N/A  N/A          404339      C   python                                  678MiB |
-|    1   N/A  N/A          410390      C   python                                  678MiB |
-|    1   N/A  N/A          411965      C   python                                  694MiB |
-|    1   N/A  N/A          414354      C   python                                  678MiB |
-|    1   N/A  N/A          417009      C   python                                  694MiB |
-|    1   N/A  N/A          419145      C   python                                  694MiB |
-|    2   N/A  N/A           37650      C   python                                79210MiB |
+|    1   N/A  N/A          723944      C   python                                85982MiB |
+|    1   N/A  N/A          811645      C   python                                  646MiB |
+|    1   N/A  N/A          811647      C   python                                  670MiB |
+|    1   N/A  N/A          811775      C   python                                  654MiB |
+|    1   N/A  N/A          811776      C   python                                  752MiB |
+|    2   N/A  N/A          723949      C   python                                88670MiB |
 +-----------------------------------------------------------------------------------------+
-===========> parsing important position in results/attribution/IG/qwen3/gsm8k_earlier_incorrect_200/gsm8k-qwen3-4b-down_proj-context.rlt.jsonl
-  0%|          | 0/200 [00:00<?, ?it/s]100%|██████████| 200/200 [00:00<00:00, 12333.29it/s]
-Total examples: 200
-context's cn_bag has on average 164.265 imp pos. 
-save cns in results/cn/IG/qwen3-4b/gsm8k_earlier_incorrect_200/gsm8k-qwen3-4b-cn_bag-context.json
+08/16/2025 15:57:53 - INFO - __main__ -   Loading model with FP16 quantization for optimized performance...
+08/16/2025 15:57:53 - INFO - __main__ -   Using FP16 precision for 2x speed improvement and 50% memory reduction
+08/16/2025 15:57:53 - INFO - __main__ -   Flash Attention 2 enabled for additional speed boost
+device: cuda:0 n_gpu: 1, distributed training: False
+***** CUDA.empty_cache() *****
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:01<00:02,  1.33s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:02<00:01,  1.03s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:02<00:00,  1.38it/s]
+08/16/2025 15:57:57 - INFO - __main__ -   Model loaded with dtype: torch.float16
+08/16/2025 15:57:57 - INFO - __main__ -   Model device: cuda:0
+08/16/2025 15:57:57 - INFO - __main__ -   Quantization mode: FP16
+08/16/2025 15:57:57 - INFO - __main__ -   Detected model type: qwen
+08/16/2025 15:57:57 - INFO - __main__ -   Number of hidden layers: 36
+08/16/2025 15:57:57 - INFO - __main__ -   Using layers 34 to 35 for attribution analysis (2 layers)
+08/16/2025 15:57:57 - INFO - __main__ -   Analyzing MLP component: down_proj
+08/16/2025 15:57:57 - INFO - __main__ -   Attribution mode: AP
+08/16/2025 15:57:57 - INFO - __main__ -   Using Activation Patching (AP) - finding neuron circuits with KL divergence
+08/16/2025 15:57:57 - INFO - __main__ -   AP MODE: Processing ALL 5 examples together
+Start process, dataset size: 5
+Generating answers:   0%|          | 0/1 [00:00<?, ?it/s]08/16/2025 15:57:57 - INFO - __main__ -   First prompt: Ken created a care package to send to his brother, who was away at boarding school.  Ken placed a bo...
+08/16/2025 15:57:57 - INFO - __main__ -   Input shape: torch.Size([5, 115])
+08/16/2025 15:57:57 - INFO - __main__ -   Generation config: {'max_new_tokens': 128, 'do_sample': False, 'temperature': 0.7, 'top_p': 0.9, 'use_cache': True, 'repetition_penalty': 1.05}
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+Generating answers: 100%|██████████| 1/1 [00:05<00:00,  5.31s/it]Generating answers: 100%|██████████| 1/1 [00:05<00:00,  5.31s/it]
+08/16/2025 15:58:02 - INFO - __main__ -   AP MODE: Running circuit discovery on ALL 5 examples together
+08/16/2025 15:58:02 - INFO - __main__ -   ACTIVATION PATCHING MODE:
+08/16/2025 15:58:02 - INFO - __main__ -     - Layers to analyze: 2 (from 34 to 35)
+08/16/2025 15:58:02 - INFO - __main__ -     - Top-k neurons per layer: 100
+08/16/2025 15:58:02 - INFO - __main__ -     - Keep best-x neurons: 25
+08/16/2025 15:58:02 - INFO - __main__ -   Extracting activations...
+08/16/2025 15:58:03 - INFO - __main__ -   Example 0: w_seq_len=243, wo_seq_len=237
+08/16/2025 15:58:03 - INFO - __main__ -   Example 0: gen_start_w=116, gen_start_wo=110, answer_len=127
+08/16/2025 15:58:03 - INFO - __main__ -   Example 0: w_positions=[115, 116, 117]..., wo_positions=[109, 110, 111]...
+08/16/2025 15:58:03 - INFO - __main__ -   Example 0: Baseline KL divergence = 0.1641
+08/16/2025 15:58:03 - INFO - __main__ -   Example 1: w_seq_len=243, wo_seq_len=237
+08/16/2025 15:58:03 - INFO - __main__ -   Example 1: gen_start_w=65, gen_start_wo=59, answer_len=178
+08/16/2025 15:58:03 - INFO - __main__ -   Example 1: w_positions=[64, 65, 66]..., wo_positions=[58, 59, 60]...
+08/16/2025 15:58:03 - INFO - __main__ -   Example 1: Baseline KL divergence = 0.3977
+08/16/2025 15:58:03 - INFO - __main__ -   Example 2: w_seq_len=243, wo_seq_len=237
+08/16/2025 15:58:03 - INFO - __main__ -   Example 2: gen_start_w=90, gen_start_wo=84, answer_len=153
+08/16/2025 15:58:03 - INFO - __main__ -   Example 2: w_positions=[89, 90, 91]..., wo_positions=[83, 84, 85]...
+08/16/2025 15:58:03 - INFO - __main__ -   Example 2: Baseline KL divergence = 0.3555
+08/16/2025 15:58:03 - INFO - __main__ -   Example 3: w_seq_len=243, wo_seq_len=237
+08/16/2025 15:58:03 - INFO - __main__ -   Example 3: gen_start_w=87, gen_start_wo=81, answer_len=156
+08/16/2025 15:58:03 - INFO - __main__ -   Example 3: w_positions=[86, 87, 88]..., wo_positions=[80, 81, 82]...
+08/16/2025 15:58:03 - INFO - __main__ -   Example 3: Baseline KL divergence = 0.3215
+08/16/2025 15:58:03 - INFO - __main__ -   Example 4: w_seq_len=243, wo_seq_len=237
+08/16/2025 15:58:03 - INFO - __main__ -   Example 4: gen_start_w=74, gen_start_wo=68, answer_len=169
+08/16/2025 15:58:03 - INFO - __main__ -   Example 4: w_positions=[73, 74, 75]..., wo_positions=[67, 68, 69]...
+08/16/2025 15:58:03 - INFO - __main__ -   Example 4: Baseline KL divergence = 0.2698
+AP Layers:   0%|          | 0/2 [00:00<?, ?it/s]AP Layer 35:   0%|          | 0/2 [00:00<?, ?it/s]08/16/2025 15:58:03 - INFO - __main__ -   Processing layer 35 globally across all 5 examples...
+/home/ajayjagan2511/retrieve_COT_neurons/src/IG/1_calculate_attribution_with_JAS+AP.py:398: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=torch.cuda.is_available()):
+AP Layer 35:   0%|          | 0/2 [00:00<?, ?it/s]
+Traceback (most recent call last):
+  File "/home/ajayjagan2511/retrieve_COT_neurons/src/IG/1_calculate_attribution_with_JAS+AP.py", line 2417, in <module>
+    main()
+  File "/home/ajayjagan2511/retrieve_COT_neurons/src/IG/1_calculate_attribution_with_JAS+AP.py", line 2329, in main
+    batch_attr_results = get_ap_neurons_for_batch(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ajayjagan2511/retrieve_COT_neurons/src/IG/1_calculate_attribution_with_JAS+AP.py", line 214, in get_ap_neurons_for_batch
+    neuron_scores = score_neurons_with_attribution_patching_global(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ajayjagan2511/retrieve_COT_neurons/src/IG/1_calculate_attribution_with_JAS+AP.py", line 336, in score_neurons_with_attribution_patching_global
+    if hasattr(grads[neuron_idx], 'mean'):
+               ~~~~~^^^^^^^^^^^^
+IndexError: index 237 is out of bounds for dimension 0 with size 237
