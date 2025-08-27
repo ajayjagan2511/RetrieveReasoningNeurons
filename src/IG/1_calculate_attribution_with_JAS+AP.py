@@ -100,7 +100,7 @@ def get_ap_neurons_for_batch(
     logger.info(f"  - Processing {batch_size} examples in chunks of 5 to avoid OOM")
     
     # Split into mini-batches of 5 examples
-    mini_batch_size = 25
+    mini_batch_size = 15
     mini_batches = []
     
     for i in range(0, batch_size, mini_batch_size):

@@ -65,7 +65,7 @@ def enhance_neurons(args, model):
         else:
             return model, cns
         
-    else:
+    elif(args.mode=="JAS"):
         cn_file = os.path.join(args.cn_dir, f'gsm8k-{args.model_name}-down_proj-jas-context.rlt.jsonl')
         with open(cn_file, 'r') as fr:
             cn_bag_list = []
@@ -90,9 +90,36 @@ def enhance_neurons(args, model):
         print(cns)
         print(f'The number of changed neurons: {len(cns)}')
 
+        ### enhance the weights of identified neurons
+        for layer, pos in cns:
+            with torch.no_grad():
+                model.model.layers[layer].mlp.down_proj.weight[:, pos] *= args.enhance_strength
+            return model, cns
+
+    elif(args.mode=="AP"):
+        cn_file = os.path.join(args.cn_dir, f'gsm8k-{args.model_name}-down_proj-ap-context.rlt.jsonl')
+        with open(cn_file, 'r') as fr:
+            cn_bag_list = []
+            for json_line in fr:
+                line = json.loads(json_line)
+                cn_bag_list.append(line)
+
+        cns = []
+        for cn_bag in cn_bag_list:
+            for cn in cn_bag:
+                cns.append(cn[:2])
+
+        print(f'The number of changed neurons: {len(cns)}')
+        print(cns)
 
         ### enhance the weights of identified neurons
         for layer, pos in cns:
             with torch.no_grad():
                 model.model.layers[layer].mlp.down_proj.weight[:, pos] *= args.enhance_strength
             return model, cns
+
+
+        
+
+
+        

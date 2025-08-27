@@ -145,4 +145,4 @@ if __name__ == '__main__':
     # python process_results.py /path/to/your/input_directory /path/to/your/output_directory
     main()
 
-# python extract_accuracy.py --input_dir ../eval_results/dev_results/IG/gsm8k_harness_nohup_qwen3-4b_1024_earlier_correct_200_full_1/outputs --out_dir ../plots/accuracy_graphs/IG_qwen3-4b_1024_gsm8k_earlier_incorrect_200_full_smaller
+# python extract_accuracy.py --input_dir ../eval_results/dev_results/IG/JAS/gsm_plus_harness_nohup_qwen2.5_1024_earlier_correct_200/outputs --out_dir ../plots/accuracy_graphs/JAS/IG_qwen2.5_1024_gsm_plus_earlier_incorrect_200

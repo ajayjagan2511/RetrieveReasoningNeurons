@@ -242,3 +242,107 @@ python plot_accuracy_graph_enhanced.py \
     --baseline_colors "['black']" \
     --plot_types "['all']" \
     --output_path ../plots/accuracy_graphs/IG_qwen3-4b_1024_gsm8k_earlier_incorrect_200_full_smaller/custom/Enhanced_Accuracy_Analysis.png
+
+
+
+
+
+
+
+
+python plot_accuracy_graph_enhanced.py \
+    --title "Enhancement Rates vs Flexible-Accuracy / Neuron Percentage -Flexible - IG Qwen-2.5-14B-Instruct" \
+--input_lists "[[1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0], [1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0], [1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]]" \
+--output_lists "[[0.5998862774829417, 0.6009287338893101, 0.599981046247157, 0.6010235026535254, 0.6009287338893101, 0.5992228961334344, 0.5986542835481425, 0.5993176648976497, 0.5978013646702047, 0.5997915087187263, 0.6009287338893101], [0.6001705837755875, 0.6006444275966641, 0.599981046247157, 0.6008339651250948, 0.6010235026535254, 0.5992228961334344, 0.5986542835481425, 0.5990333586050038, 0.59789613343442, 0.5997915087187263, 0.6011182714177407], [0.6001705837755875, 0.6007391963608795, 0.5998862774829417, 0.6006444275966641, 0.6009287338893101, 0.5993176648976497, 0.5987490523123579, 0.5990333586050038, 0.59789613343442, 0.599696739954511, 0.6009287338893101]]" \
+--name "['1.0% Neurons', '2.0% Neurons', '3.0% Neurons']" \
+--color "['red', 'blue', 'green']" \
+    --x_label "Enhancement Rate" \
+    --y_label "Flexible-Accuracy" \
+    --baselines "[0.5998862774829417]" \
+    --baseline_labels "['Normal']" \
+    --baseline_colors "['black']" \
+    --plot_types "['all']" \
+    --output_path ../plots/accuracy_graphs/JAS/IG_qwen2.5_1024_gsm_plus_earlier_incorrect_200/flexible/Enhanced_Accuracy_Analysis.png
+
+
+python plot_accuracy_graph_enhanced.py \
+    --title "Enhancement Rates vs Strict-Accuracy / Neuron Percentage - Strict - IG Qwen-2.5-14B-Instruct" \
+--input_lists "[[1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0], [1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0], [1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]]" \
+--output_lists "[[0.2944465504169826, 0.29482562547384383, 0.2930250189537528, 0.29198256254738436, 0.2909401061410159, 0.29027672479150873, 0.29141394996209247, 0.2881918119787718, 0.2876231993934799, 0.28828658074298713, 0.28857088703563305], [0.29482562547384383, 0.29510993176648975, 0.29283548142532223, 0.2918877937831691, 0.29112964366944655, 0.29037149355572406, 0.29141394996209247, 0.2884761182714177, 0.28781273692191056, 0.28828658074298713, 0.2884761182714177], [0.29482562547384383, 0.2950151630022744, 0.29283548142532223, 0.29198256254738436, 0.2910348749052312, 0.29046626231993933, 0.2915087187263078, 0.28857088703563305, 0.28790750568612583, 0.2881918119787718, 0.28857088703563305]]" \
+--name "['1.0% Neurons', '2.0% Neurons', '3.0% Neurons']" \
+--color "['red', 'blue', 'green']" \
+    --x_label "Enhancement Rate" \
+    --y_label "Strict-Accuracy" \
+    --baselines "[0.2944465504169826]" \
+    --baseline_labels "['Normal']" \
+    --baseline_colors "['black']" \
+    --plot_types "['all']" \
+    --output_path ../plots/accuracy_graphs/JAS/IG_qwen2.5_1024_gsm_plus_earlier_incorrect_200/strict/Enhanced_Accuracy_Analysis.png
+
+python plot_accuracy_graph_enhanced.py \
+    --title "Enhancement Rates vs Custom-Accuracy / Neuron Percentage - Custom - IG Qwen-2.5-14B-Instruct" \
+--input_lists "[[1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0], [1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0], [1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]]" \
+--output_lists "[[0.717, 0.7179, 0.7174, 0.719, 0.7178, 0.7162, 0.7172, 0.7169, 0.717, 0.7171, 0.719], [0.7171, 0.7176, 0.7174, 0.7185, 0.718, 0.7163, 0.7173, 0.7167, 0.7169, 0.7171, 0.7194], [0.7171, 0.7177, 0.7174, 0.7185, 0.7181, 0.7163, 0.7172, 0.7168, 0.7169, 0.717, 0.719]]" \
+--name "['1.0% Neurons', '2.0% Neurons', '3.0% Neurons']" \
+--color "['red', 'blue', 'green']" \
+    --x_label "Enhancement Rate" \
+    --y_label "Custom-Accuracy" \
+    --baselines "[0.717]" \
+    --baseline_labels "['Normal']" \
+    --baseline_colors "['black']" \
+    --plot_types "['all']" \
+    --output_path ../plots/accuracy_graphs/JAS/IG_qwen2.5_1024_gsm_plus_earlier_incorrect_200/custom/Enhanced_Accuracy_Analysis.png
+
+
+
+
+
+
+
+
+
+
+
+
+python plot_accuracy_graph_enhanced.py \
+    --title "Enhancement Rates vs Flexible-Accuracy / Neuron Percentage -Flexible - IG Qwen-2.5-14B-Instruct" \
+--input_lists "[[1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0]]" \
+--output_lists "[[0.7043214556482184, 0.7028051554207733, 0.6990144048521607, 0.6777862016679302], [0.7134192570128886, 0.6997725549658832, 0.7028051554207733, 0.7020470053070508], [0.7035633055344959, 0.7005307050796058, 0.6937073540561031, 0.6884003032600455], [0.7012888551933283, 0.6929492039423806, 0.686125852918878, 0.6838514025777104], [0.7065959059893859, 0.6944655041698257, 0.6868840030326004, 0.6838514025777104]]" \
+--name "['1.0% Neurons', '1.25% Neurons', '3.0% Neurons', '3.25% Neurons', '3.5% Neurons']" \
+--color "['red', 'blue', 'green', 'orange', 'purple']" \
+    --x_label "Enhancement Rate" \
+    --y_label "Flexible-Accuracy" \
+    --baselines "[0.7156937073540561]" \
+    --baseline_labels "['Normal']" \
+    --baseline_colors "['black']" \
+    --plot_types "['all']" \
+    --output_path ../plots/accuracy_graphs/JAS/IG_qwen2.5_1024_gsm_plus_earlier_incorrect_200/flexible/Enhanced_Accuracy_Analysis.png
+
+
+python plot_accuracy_graph_enhanced.py \
+    --title "Enhancement Rates vs Strict-Accuracy / Neuron Percentage - Strict - IG Qwen-2.5-14B-Instruct" \
+--input_lists "[[1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0]]" \
+--output_lists "[[0.5572403335860501, 0.558756633813495, 0.5526914329037149, 0.5451099317664898], [0.5595147839272175, 0.5489006823351024, 0.558756633813495, 0.5617892342683851], [0.5443517816527672, 0.5382865807429871, 0.5428354814253222, 0.5322213798332069], [0.5405610310841547, 0.5367702805155421, 0.5405610310841547, 0.5390447308567097], [0.5496588324488249, 0.5549658832448825, 0.5398028809704322, 0.533737680060652]]" \
+--name "['1.0% Neurons', '1.25% Neurons', '3.0% Neurons', '3.25% Neurons', '3.5% Neurons']" \
+--color "['red', 'blue', 'green', 'orange', 'purple']" \
+    --x_label "Enhancement Rate" \
+    --y_label "Strict-Accuracy" \
+    --baselines "[0.5549658832448825]" \
+    --baseline_labels "['Normal']" \
+    --baseline_colors "['black']" \
+    --plot_types "['all']" \
+    --output_path ../plots/accuracy_graphs/JAS/IG_qwen2.5_1024_gsm_plus_earlier_incorrect_200/strict/Enhanced_Accuracy_Analysis.png
+
+python plot_accuracy_graph_enhanced.py \
+    --title "Enhancement Rates vs Custom-Accuracy / Neuron Percentage - Custom - IG Qwen-2.5-14B-Instruct" \
+--input_lists "[[1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0], [1.25, 1.5, 1.75, 2.0]]" \
+--output_lists "[[0.7074, 0.7036, 0.702, 0.6839], [0.718, 0.7051, 0.7051, 0.7058], [0.7051, 0.7119, 0.7036, 0.696], [0.702, 0.7051, 0.6952, 0.6884], [0.7089, 0.7058, 0.6945, 0.6892]]" \
+--name "['1.0% Neurons', '1.25% Neurons', '3.0% Neurons', '3.25% Neurons', '3.5% Neurons']" \
+--color "['red', 'blue', 'green', 'orange', 'purple']" \
+    --x_label "Enhancement Rate" \
+    --y_label "Custom-Accuracy" \
+    --baselines "[0.7172]" \
+    --baseline_labels "['Normal']" \
+    --baseline_colors "['black']" \
+    --plot_types "['all']" \
+    --output_path ../plots/accuracy_graphs/JAS/IG_qwen2.5_1024_gsm_plus_earlier_incorrect_200/custom/Enhanced_Accuracy_Analysis.png    

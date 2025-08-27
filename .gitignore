@@ -1,7 +1,15 @@
-/results/attribution
+/results/attribution/gsm8k*
 /src/AA/error
 /src/AA/output
 /src/IG/error
 /src/IG/output
 out*.txt
-/eval_results/dev_results/IG/
+/eval_results/dev_results/IG/gsm*
+/eval_results/dev_results/IG/hella*
+/eval_results/dev_results/IG/mmlu*
+/eval_results/dev_results/IG/svamp*
+/eval_results/dev_results/IG/**/custom_accuracy_details.jsonl
+/eval_results/dev_results/IG/**/samples*
+/eval_results/dev_results/AA
+/results/attribution/AA
+/eval_results/dev_results/IG/AS

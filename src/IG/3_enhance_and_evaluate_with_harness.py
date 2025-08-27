@@ -234,8 +234,8 @@ def main():
     parser.add_argument("--mode",
                         default="AS",
                         type=str,
-                        choices=["AS", "JAS"],
-                        help="Mode for evaluation: AS (Single attribution) or JAS (Joint attribution)")
+                        choices=["AS", "JAS", "AP"],
+                        help="Mode for evaluation: AS (Single attribution) or JAS (Joint attribution) or AP (Attribution Patching)")
 
 
     args = parser.parse_args()

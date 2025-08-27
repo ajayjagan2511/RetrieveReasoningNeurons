@@ -113,11 +113,11 @@ gpu_id=0
 
 
 python src/IG/1_calculate_attribution_with_JAS+AP.py \
-    --model_path Qwen/Qwen3-4B \
+    --model_path meta-llama/Llama-3.1-8B-Instruct \
     --data_path data/gsm8k/gsm8k-qwen-2.5-14b-instruct-earlier-incorrect_final.jsonl \
-    --model_name qwen3-4b \
+    --model_name llama-3.1-8b-instruct \
     --dataset_name gsm8k \
-    --output_dir results/attribution/IG/qwen3-4b/AP/gsm8k_earlier_incorrect_200 \
+    --output_dir results/attribution/IG/llama3.1/AP/gsm8k_earlier_incorrect_200 \
     --gpu_id $gpu_id \
     --max_seq_length 256 \
     --steps 1 \
@@ -126,7 +126,7 @@ python src/IG/1_calculate_attribution_with_JAS+AP.py \
     --max_new_tokens 128 \
     --batch_size_per_inference 1 \
     --mlp_proj_type "down_proj" \
-    --num_layers_analyze 16 \
+    --num_layers_analyze 32 \
     --mode "AP" \
     --quantization "fp16" \
     --ap_top_k 50 \
